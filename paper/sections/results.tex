@@ -243,8 +243,8 @@ examines the failure of full fine-tuning and tests whether the features contain 
 
 \textbf{The failure is not due to the optimizer settings.} We note that the fully fine-tuned and LoRA narrators were trained with different optimizers.
  A LoRA narrator trained with the optimizer settings
-of the fully fine-tuned one still scores well above it ($0.51$ against $0.33$ on the test
-groups, $0.59$ against $0.28$ on the never-odd groups, $p<10^{-24}$; \Cref{sec:tokenortraining}).
+of the fully fine-tuned one still scores well above it ($0.67$ against $0.40$ on the test
+groups, $0.64$ against $0.30$ on the never-odd groups, $p<10^{-50}$; \Cref{sec:tokenortraining}).
 We read this as a condition for the approach to work, not as a claim that LoRA is better in
 general; it is consistent with the finding that LoRA preserves more of the base model's
 abilities than full fine-tuning \citep{Biderman2024_lora}.
@@ -253,10 +253,11 @@ abilities than full fine-tuning \citep{Biderman2024_lora}.
 methods exists but is smaller (\Cref{tab:single,tab:pair}). To test if the population size drives the difference,
 we vary only the number of stars, keeping the question fixed
 (\Cref{fig:groupsize}). We show the $1{,}000$ never-odd groups. With full fine-tuning, the score
-falls from $0.38$ with $4$ stars to $0.04$ with $32$ (Spearman $\rho=-0.27$, $p=10^{-18}$). The
-LoRA narrator stays between $0.57$ and $0.69$ and does not decline ($\rho=+0.07$, $p=0.04$). With
-the optimizer settings of the fully fine-tuned narrator, the LoRA narrator declines from $0.62$ to
-$0.34$ ($\rho=-0.10$, $p=10^{-3}$). The same effect is seen on all test groups
+falls from $0.40$ with $4$ stars to $0.04$ with $32$ (Spearman $\rho=-0.27$, $p=4\times10^{-18}$). The
+LoRA narrator stays between $0.57$ and $0.72$ and does not decline ($\rho=+0.09$, $p=0.007$). With
+the optimizer settings of the fully fine-tuned narrator, the LoRA narrator also shows no overall
+decline ($\rho=-0.02$, $p=0.5$); it stays between $0.63$ and $0.70$ up to $24$ stars and falls to
+$0.47$ at $32$. The same effect is seen on all test groups
 (\Cref{app:groupsize}). Since every star adds the same number of tokens, a larger group
 is also a longer input, and our data cannot separate the two.
 
@@ -264,11 +265,11 @@ is also a longer input, and our data cannot separate the two.
   \centering
   \includegraphics[width=0.6\linewidth]{figs/score_vs_group_size_strict_novel.pdf}
   \caption{
-  Score of \Cref{tab:group} (the narrator names the odd star and its property)
+  Score of \Cref{tab:group} (found: the narrator names an odd star and its property)
   as a function of the number of stars in the group, on the $1{,}000$ groups whose odd member
-  was never odd in training. Error bars are $95\%$ intervals. Dashed line: the chance of picking
-  the odd star at random ($1/N$); the score also requires the right property, so its chance
-  level is lower still. All test groups: \Cref{fig:groupsize_test}.}
+  was never odd in training. Error bars are $95\%$ intervals. Dashed line: $1/N$, the chance of
+  picking a given star at random; naming one random star with a random property finds an odd
+  star in $2\%$ of these groups. All test groups: \Cref{fig:groupsize_test}.}
   \label{fig:groupsize}
 \end{figure}
 
