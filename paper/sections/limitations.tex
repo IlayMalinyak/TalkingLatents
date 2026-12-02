@@ -23,8 +23,9 @@ $50$. The LoRA narrator with the full fine-tuning schedule was stopped before it
 
 \paragraph{Probes and narrators are different readouts.} The narrator writes free text and
 states a property only for some objects, so we compare it with the probe on the objects where it
-states it. On stars, $99.2\%$ of test stars appear in some training description, so part of the
-narrator's single-star precision is recall; galaxies have no such overlap. In the group task the
+states it. On stars, $99.2\%$ of test stars appear in some training description, so the
+narrator copies exact values it has read, although on stars removed from its training text its
+accuracy relative to the probes is the same except on mass; galaxies have no such overlap. In the group task the
 probe ranks members by distance from the group median, while the narrator names a label, so the
 probe score is a reference, not a ceiling.
 
