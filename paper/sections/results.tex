@@ -23,62 +23,71 @@ MLP with one hidden layer of $512$ units. \Cref{tab:single} gives the results.
 \caption{\textbf{Describing single objects: narrators against probes on the same tokens.}
 Test set, greedy. Each cell gives the model's score on the objects where its text states the
 property and, in parentheses, the score of a linear / non-linear probe on the same objects.
-$R^2$ for numerical properties, balanced accuracy for classes. Bold: the best model in each row; for galaxies, the highest of the models and the probes. Stars: $19{,}010$ test stars, of which $99.2\%$ appear in some training description
-(\Cref{sec:data}); the narrators copy exact values from these descriptions, but
-this does not raise their accuracy relative to the probes, except possibly on mass
-(\Cref{sec:memorization}). Opus 5.5 reads the raw observations, zero-shot, on a subset of
-$1{,}463$ stars; it rarely states the sample-relative metallicity quartile, so its quartile is
+$R^2$ for numerical properties, balanced accuracy for classes. Bold: the best model in each row; for galaxies, the highest of the models and the probes. Stars: the first three columns use all $19{,}010$ test stars, of which $99.2\%$ appear in some training description
+(\Cref{sec:data}), and the narrators copy exact values from these descriptions. The last three
+columns use $728$ hidden test stars, which do not appear in the training text of the clean
+narrator, a LoRA narrator trained on text from which half of the test stars were removed
+(\Cref{sec:memorization}). Opus 5.5 reads the raw observations zero-shot; it rarely states the sample-relative metallicity quartile, so its quartile is
 assigned from its stated [Fe/H] with the catalog thresholds. The agent is Opus 5.5 with
-code execution on the unbinned observations, on the same stars, with star identifiers and
+code execution on the unbinned observations, with star identifiers and
 coordinates hidden; it could download public code and models (e.g.\ astroNN, The Payne) but
 queried no star catalog (\Cref{app:frontier}); its quartile is assigned in the same way. A few gross errors lower $R^2$ for the fully fine-tuned narrator's
 temperatures (e.g.\ $52{,}628$\,K). Galaxies: $3{,}000$ test galaxies, none in the training
-text; the tool narrator and Opus 5.5 were not run on single galaxies. How often each model
+text, so every narrator is clean; the tool narrator was not run on single galaxies. Opus 5.5 reads the JWST image stamps and the
+star-formation history (SFH) zero-shot, on $1{,}371$ of them, and states numbers and the two visual classes; its other classes
+are assigned from its stated numbers with the catalog thresholds. Its formation age is not scored: the
+catalog quantity differs from the definition it was given. The agent runs code on the unbinned
+stamps and SFH of the same galaxies; it used no pre-trained model and looked up no catalog. How often each model
 states each property is in \Cref{app:probevsnarrator}. The SFH trend
 and SFH trend index are defined over five time windows (\Cref{app:templater}); each statement
 is scored against the window it names.}
 \label{tab:single}
-\begin{tabular}{lccccc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
 \toprule
- & full fine-tune & LoRA & LoRA $+$ tool & Opus 5.5, raw & Opus 5.5, agent \\
+ & \multicolumn{3}{c}{stars: all test stars} & \multicolumn{3}{c}{stars: $728$ hidden test stars} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & full fine-tune & LoRA & LoRA $+$ tool & LoRA, clean & Opus 5.5, raw & Opus 5.5, agent \\
 \midrule
-\multicolumn{6}{l}{\textbf{stars}}\\
-$T_\mathrm{eff}$ & 0.34 (0.94/0.94) & 0.92 (0.92/0.93) & \textbf{0.94} (0.94/0.94) & 0.86 (0.96/0.96) & 0.90 (0.96/0.96) \\
-$\log g$ & 0.96 (0.95/0.96) & 0.97 (0.94/0.96) & \textbf{0.98} (0.94/0.96) & 0.93 (0.94/0.96) & 0.95 (0.94/0.96) \\
-mass & 0.88 (0.85/0.86) & 0.94 (0.85/0.85) & \textbf{0.97} (0.84/0.84) & 0.71 (0.89/0.89) & 0.76 (0.89/0.89) \\
-radius & 0.93 (0.94/0.95) & 0.96 (0.96/0.96) & \textbf{0.98} (0.89/0.93) & 0.92 (0.86/0.94) & 0.90 (0.86/0.94) \\
-age & 0.31 (0.45/0.43) & 0.37 (0.35/0.34) & \textbf{0.57} (0.31/0.26) & $-$0.21 (0.59/0.59) & $-$0.33 (0.59/0.58) \\
-evolutionary state & 0.85 (0.83/0.83) & 0.93 (0.83/0.83) & \textbf{0.98} (0.83/0.83) & 0.86 (0.83/0.83) & 0.87 (0.83/0.83) \\
-metallicity quartile & 0.68 (0.66/0.66) & 0.73 (0.66/0.66) & \textbf{0.79} (0.66/0.66) & 0.25 (0.67/0.66) & 0.31 (0.66/0.65) \\
+\multicolumn{7}{l}{\textbf{stars}}\\
+$T_\mathrm{eff}$ & 0.34 (0.94/0.94) & 0.92 (0.92/0.93) & \textbf{0.94} (0.94/0.94) & 0.93 (0.92/0.94) & 0.87 (0.94/0.95) & 0.88 (0.94/0.95) \\
+$\log g$ & 0.96 (0.95/0.96) & 0.97 (0.94/0.96) & \textbf{0.98} (0.94/0.96) & 0.94 (0.93/0.94) & 0.92 (0.94/0.95) & 0.95 (0.94/0.95) \\
+mass & 0.88 (0.85/0.86) & 0.94 (0.85/0.85) & \textbf{0.97} (0.84/0.84) & 0.87 (0.89/0.90) & 0.75 (0.90/0.90) & 0.77 (0.90/0.90) \\
+radius & 0.93 (0.94/0.95) & 0.96 (0.96/0.96) & \textbf{0.98} (0.89/0.93) & 0.87 (0.82/0.92) & 0.95 (0.86/0.93) & 0.94 (0.86/0.93) \\
+age & 0.31 (0.45/0.43) & 0.37 (0.35/0.34) & \textbf{0.57} (0.31/0.26) & 0.18 (0.48/0.44) & $-$0.20 (0.59/0.57) & $-$0.35 (0.59/0.57) \\
+evolutionary state & 0.85 (0.83/0.83) & 0.93 (0.83/0.83) & \textbf{0.98} (0.83/0.83) & 0.85 (0.82/0.82) & 0.87 (0.82/0.82) & 0.87 (0.82/0.82) \\
+metallicity quartile & 0.68 (0.66/0.66) & 0.73 (0.66/0.66) & \textbf{0.79} (0.66/0.66) & 0.67 (0.65/0.65) & 0.25 (0.67/0.67) & 0.31 (0.66/0.65) \\
 \midrule
-\multicolumn{6}{l}{\textbf{galaxies}}\\
-$\log M_\star$ & 0.86 (0.78/0.83) & \textbf{0.87} (0.71/0.84) & --- & --- & --- \\
-$\log$ sSFR & 0.98 (0.97/\textbf{0.99}) & 0.98 (0.96/\textbf{0.99}) & --- & --- & --- \\
-redshift & 0.99 (0.96/0.99) & \textbf{1.00} (0.96/0.99) & --- & --- & --- \\
-formation age & 0.94 (0.85/0.98) & \textbf{0.99} (0.89/0.98) & --- & --- & --- \\
-SFH trend index & 0.97 (0.91/\textbf{0.98}) & 0.96 (0.92/\textbf{0.98}) & --- & --- & --- \\
-morphology & 0.77 (0.77/0.77) & \textbf{0.78} (0.77/0.77) & --- & --- & --- \\
-quenching state & 0.86 (0.87/\textbf{0.89}) & 0.86 (0.88/\textbf{0.89}) & --- & --- & --- \\
-SFH trend & 0.82 (0.81/\textbf{0.86}) & 0.79 (0.80/0.85) & --- & --- & --- \\
-disturbance & 0.67 (0.82/0.80) & 0.77 (\textbf{0.83}/0.82) & --- & --- & --- \\
+\multicolumn{7}{l}{\textbf{galaxies} (all test galaxies)}\\
+$\log M_\star$ & 0.86 (0.78/0.83) & \textbf{0.87} (0.71/0.84) & --- & --- & 0.52 (0.82/0.88) & 0.50 (0.82/0.88) \\
+$\log$ sSFR & 0.98 (0.97/\textbf{0.99}) & 0.98 (0.96/\textbf{0.99}) & --- & --- & 0.97 (0.95/\textbf{0.99}) & 0.98 (0.95/\textbf{0.99}) \\
+redshift & 0.99 (0.96/0.99) & \textbf{1.00} (0.96/0.99) & --- & --- & 0.63 (0.96/0.99) & 0.65 (0.96/0.99) \\
+formation age & 0.94 (0.85/0.98) & \textbf{0.99} (0.89/0.98) & --- & --- & --- & --- \\
+SFH trend index & 0.97 (0.91/\textbf{0.98}) & 0.96 (0.92/\textbf{0.98}) & --- & --- & 0.52 (0.86/0.97) & 0.56 (0.86/0.97) \\
+morphology & 0.77 (0.77/0.77) & \textbf{0.78} (0.77/0.77) & --- & --- & 0.36 (0.78/0.78) & 0.36 (0.78/0.78) \\
+quenching state & 0.86 (0.87/\textbf{0.89}) & 0.86 (0.88/\textbf{0.89}) & --- & --- & 0.52 (0.84/0.87) & 0.54 (0.84/0.87) \\
+SFH trend & 0.82 (0.81/\textbf{0.86}) & 0.79 (0.80/0.85) & --- & --- & 0.59 (0.82/\textbf{0.86}) & 0.60 (0.82/\textbf{0.86}) \\
+disturbance & 0.67 (0.82/0.80) & 0.77 (0.83/0.82) & --- & --- & 0.69 (\textbf{0.85}/0.84) & 0.70 (\textbf{0.85}/0.84) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 \textbf{Stars.} The LoRA narrators match or exceed the linear probe on every property
 (\Cref{tab:single}). The fully fine-tuned narrator does so on all properties except
 temperature and age. The narrator often states the exact catalog value of a star described in
-its training text, but this copying does not explain its accuracy: on stars removed from its
-training text, where it cannot copy, a LoRA narrator matches the probes on temperature, surface
-gravity and mass and exceeds them on radius (\Cref{sec:memorization}). Only the advantage on mass
-($0.94$ against $0.85$) may come from recall. Age is weak
+its training text. The clean narrator, which never read about the hidden stars and cannot copy
+their values, is within $0.02$ of the linear probe or above it on every property except age
+(\Cref{sec:memorization}). The larger margins of the narrators trained on every test star, on
+mass, evolutionary state and the metallicity quartile, therefore come partly from recall. Age is weak
 for every readout, including the probe ($R^2=0.55$ on all test stars), so the limit lies in the tokens rather
-than in the narrator. Opus 5.5, reading the raw observations zero-shot, matches or exceeds the linear probe on
-surface gravity, radius and evolutionary state ($R^2=0.93$ and $0.92$; balanced accuracy $0.86$),
-but stays below it on temperature, mass and age and is near chance on the metallicity quartile
-(balanced accuracy $0.25$). Running code on the unbinned observations raises temperature and mass
-($R^2=0.86\to0.90$ and $0.71\to0.76$) and leaves the other properties within $0.12$ of the
-zero-shot scores; the agent remains below the LoRA narrators on every property.
+than in the narrator. On the same $728$ hidden stars, Opus 5.5, reading the raw observations
+zero-shot, matches or exceeds the linear probe on radius and evolutionary state ($R^2=0.95$;
+balanced accuracy $0.87$), is close to it on surface gravity ($0.92$ against $0.94$), stays below
+it on temperature, mass and age, and is near chance on the metallicity quartile (balanced
+accuracy $0.25$). Running code on the unbinned observations changes every property by at most
+$0.06$, except age, which falls ($-0.20\to-0.35$). The clean narrator is above both on
+temperature, mass, age and the metallicity quartile, level with them on surface gravity and
+evolutionary state (within $0.02$), and below them on radius ($0.87$ against $0.94$--$0.95$).
 
 \textbf{Galaxies.} No test galaxy appears in the training text, so recall is not possible. On
 all five numerical properties, both narrators' $R^2$ exceeds that of the linear probe on the same
@@ -87,6 +96,13 @@ redshift and formation age. On classes, both match the probe for morphology, que
 (within $0.02$), and fall below it for disturbance ($0.67$ and $0.77$ vs.\ $0.82$--$0.83$).
 Their main limitation is coverage: both state the stellar mass for only $8\%$ of galaxies, and
 the redshift for $18\%$ (full fine-tune) and $10\%$ (LoRA), although the probe recovers both well.
+Opus 5.5, reading the image stamps and the SFH zero-shot, comes close to the probes only on the
+specific star-formation rate ($R^2=0.97$); it falls well below them on stellar mass and redshift
+($0.52$ and $0.63$) and on morphology (balanced accuracy $0.36$), and below the LoRA narrator on
+every property and on every galaxy comparison (\Cref{tab:pair}).
+Running code does not help: the agent stays within $0.04$ of the zero-shot scores on every
+property. Redshift and the SFH shape can be read from the SFH alone, which zero-shot already
+does, and the stamps' flux unit cannot be calibrated from a single galaxy.
 
 Single-object description therefore reaches the level of a linear probe on the same tokens,
 including on galaxies, where recall is excluded. The harder question is whether the same
@@ -110,50 +126,59 @@ the difference between its predictions; for galaxies it is a relation class (e.g
 different morphology), and a probe assigns the class from its predicted labels for both
 galaxies. Each cell gives the model's accuracy on the comparisons its text states and, in
 parentheses, the accuracy of a linear / non-linear probe on the same comparisons.
-Stars: $9{,}505$ test pairs; Opus 5.5 reads the raw
-observations, zero-shot and as an agent with code (\Cref{tab:single}), on the same $1{,}585$ of them. Galaxies: $2{,}000$ test pairs; the tool narrator and
-Opus 5.5 were not run. The
-fully fine-tuned narrator states only $49$ metallicity comparisons. Bold: the best model in each row; for galaxies, the highest of the models and the probes. Numeric accuracy on pairs is in \Cref{app:regime}.}
+Stars: the first three columns use all $9{,}505$ test pairs; the last three use $728$ test pairs
+whose two stars are both hidden from the clean narrator (\Cref{tab:single}); Opus 5.5 reads the raw
+observations, zero-shot and as an agent with code. Galaxies: $2{,}000$ test pairs, none in the
+training text; the tool narrator was not run; Opus 5.5 reads the raw observations zero-shot on
+$1{,}710$ of them and as an agent on $1{,}706$ of these. The fully fine-tuned narrator states only
+$49$ metallicity comparisons; $^\ast$the clean narrator states only $6$ age and $4$ metallicity
+comparisons, not bolded. Bold: the best model in each row; for galaxies, the highest of the models and the probes. Numeric accuracy on pairs is in \Cref{app:regime}.}
 \label{tab:pair}
-\begin{tabular}{lccccc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
 \toprule
- & full fine-tune & LoRA & LoRA $+$ tool & Opus 5.5, raw & Opus 5.5, agent \\
+ & \multicolumn{3}{c}{stars: all test pairs} & \multicolumn{3}{c}{stars: $728$ hidden test pairs} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & full fine-tune & LoRA & LoRA $+$ tool & LoRA, clean & Opus 5.5, raw & Opus 5.5, agent \\
 \midrule
-\multicolumn{6}{l}{\textbf{stars}}\\
-$T_\mathrm{eff}$ & 0.97 (0.96/0.96) & 0.97 (0.97/0.97) & \textbf{0.98} (0.97/0.97) & 0.90 (0.94/0.94) & 0.91 (0.94/0.94) \\
-$\log g$ & 0.91 (0.90/0.91) & 0.93 (0.90/0.92) & \textbf{0.96} (0.90/0.91) & 0.92 (0.86/0.88) & 0.92 (0.86/0.88) \\
-mass & 0.96 (0.95/0.95) & 0.96 (0.94/0.94) & \textbf{0.98} (0.95/0.96) & 0.88 (0.90/0.91) & 0.87 (0.89/0.90) \\
-radius & 0.92 (0.81/0.87) & 0.93 (0.73/0.83) & \textbf{0.96} (0.78/0.85) & 0.95 (0.71/0.80) & 0.96 (0.71/0.80) \\
-age & 0.77 (0.79/0.79) & 0.82 (0.81/0.83) & \textbf{0.93} (0.86/0.87) & 0.55 (0.80/0.81) & 0.59 (0.79/0.80) \\
-{[Fe/H]} & 0.94 (0.92/0.98) & 0.98 (0.95/0.96) & \textbf{0.99} (0.97/0.97) & 0.63 (0.88/0.90) & 0.62 (0.83/0.83) \\
+\multicolumn{7}{l}{\textbf{stars}}\\
+$T_\mathrm{eff}$ & 0.97 (0.96/0.96) & 0.97 (0.97/0.97) & \textbf{0.98} (0.97/0.97) & 0.97 (0.97/0.97) & 0.90 (0.95/0.94) & 0.92 (0.95/0.94) \\
+$\log g$ & 0.91 (0.90/0.91) & 0.93 (0.90/0.92) & \textbf{0.96} (0.90/0.91) & 0.92 (0.90/0.90) & 0.92 (0.88/0.88) & 0.91 (0.88/0.88) \\
+mass & 0.96 (0.95/0.95) & 0.96 (0.94/0.94) & \textbf{0.98} (0.95/0.96) & 0.96 (0.95/0.95) & 0.87 (0.89/0.91) & 0.84 (0.89/0.90) \\
+radius & 0.92 (0.81/0.87) & 0.93 (0.73/0.83) & \textbf{0.96} (0.78/0.85) & 0.94 (0.77/0.86) & 0.95 (0.70/0.79) & 0.96 (0.70/0.79) \\
+age & 0.77 (0.79/0.79) & 0.82 (0.81/0.83) & \textbf{0.93} (0.86/0.87) & 0.67$^\ast$ (1.00/0.83) & 0.54 (0.76/0.75) & 0.59 (0.75/0.76) \\
+{[Fe/H]} & 0.94 (0.92/0.98) & 0.98 (0.95/0.96) & \textbf{0.99} (0.97/0.97) & 1.00$^\ast$ (1.00/1.00) & 0.59 (0.86/0.87) & 0.61 (0.82/0.83) \\
 \midrule
-\multicolumn{6}{l}{\textbf{galaxies}}\\
-main sequence & 0.66 (0.75/0.82) & 0.71 (0.76/\textbf{0.83}) & --- & --- & --- \\
-morphology & 0.79 (0.81/\textbf{0.88}) & 0.78 (0.80/0.85) & --- & --- & --- \\
-disturbance & 0.74 (0.81/0.82) & 0.77 (0.80/\textbf{0.83}) & --- & --- & --- \\
-SFH trend direction & 0.86 (0.94/\textbf{0.96}) & 0.89 (0.93/0.95) & --- & --- & --- \\
-redshift bin & 0.88 (\textbf{0.94}/0.94) & 0.88 (\textbf{0.94}/0.93) & --- & --- & --- \\
+\multicolumn{7}{l}{\textbf{galaxies} (all test pairs)}\\
+morphology & 0.79 (0.81/\textbf{0.88}) & 0.78 (0.80/0.85) & --- & --- & 0.46 (0.78/0.86) & 0.51 (0.78/0.86) \\
+disturbance & 0.74 (0.81/0.82) & 0.77 (0.80/\textbf{0.83}) & --- & --- & 0.66 (0.79/0.82) & 0.66 (0.79/0.82) \\
+SFH trend direction & 0.86 (0.94/\textbf{0.96}) & 0.89 (0.93/0.95) & --- & --- & 0.77 (0.92/0.94) & 0.79 (0.92/0.94) \\
+redshift bin & 0.88 (\textbf{0.94}/0.94) & 0.88 (\textbf{0.94}/0.93) & --- & --- & 0.56 (0.92/0.92) & 0.67 (0.92/0.92) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 The narrators compare stars more accurately than the probes. The LoRA narrator with the tool
 exceeds both probes on every property; the other two narrators fall below the non-linear probe
 only on age, and the fully fine-tuned narrator also on its $49$ metallicity comparisons. The
 ordering of the narrators is the same as for single objects: full fine-tuning $\le$ LoRA $<$
-LoRA with the tool on every property. A narrator
-compares pairs of stars removed from its training text as accurately as pairs it has read about
-(\Cref{sec:memorization}). Opus 5.5, reading the raw observations zero-shot or as an agent, exceeds both
-probes on surface gravity and radius, is within $0.05$ of them on temperature and mass, and
-falls well below them on age and metallicity. It is below the LoRA narrator with the tool on
-every property, and above the LoRA narrator without the tool only on radius.
+LoRA with the tool on every property. The clean narrator, on pairs of stars it never read
+about, matches the LoRA narrator on temperature, surface gravity, mass and radius (within
+$0.01$), but rarely states an age or metallicity comparison. On the same $728$ pairs, Opus 5.5,
+reading the raw observations zero-shot or as an agent, exceeds both probes on surface gravity
+and radius, is within $0.06$ of them on temperature and mass, and falls well below them on age
+and metallicity. It is below the clean narrator on temperature and mass (by $0.05$ to $0.12$)
+and level with it on surface gravity and radius (within $0.02$). Running code does not help:
+the agent states $85\%$ of its comparisons correctly, against $87\%$ zero-shot.
 
 On galaxies the result is reversed. Both narrators run on galaxy pairs are below both probes on
 every relation: the fully fine-tuned narrator by $0.02$ to $0.09$ against the linear probe and
 $0.06$ to $0.16$ against the non-linear probe, the LoRA narrator by $0.02$ to $0.06$ and $0.05$
 to $0.12$. Unlike
 the stellar narrators, it cannot draw on training descriptions of the test objects
-(\Cref{sec:data}).
+(\Cref{sec:data}). Opus 5.5 is further below: zero-shot it is $0.13$ to $0.36$ below the linear
+probe. Running code raises it on redshift and morphology ($0.56\to0.67$ and $0.46\to0.51$),
+but it stays below both narrators on every relation.
 
 \subsection{Reasoning across objects and modalities}\label{sec:population}
 The third task requires reasoning: the answer is not stated for any single object or
@@ -163,46 +188,59 @@ that does not belong and the property in which it differs, which requires compar
 member with the rest. A group can contain more than one odd star: the stars it was built
 around, and any member that differs from at least $75\%$ of the group in evolutionary state,
 temperature, metallicity, binarity or open-cluster membership. We read every (star, property)
-pair the text names and report two scores. \emph{Found} is the fraction of groups in which at
-least one named pair is odd; \emph{first} scores only the first star named, so that naming more
-stars does not raise it (\Cref{app:eval}). In the galaxy \emph{cross modal task}, the narrator must state whether
+pair the text names and report three scores. \emph{Precision} is the fraction of named pairs
+that are odd, over the answers that name at least one: given an answer, how likely it is to be
+correct. \emph{Found} is the fraction of groups in which at least one named pair is odd; it
+rises with the number of stars named. \emph{First} scores only the first star named, so that
+naming more stars does not raise it (\Cref{app:eval}). In the galaxy \emph{cross modal task}, the narrator must state whether
 a galaxy's shape agrees with its star-formation history, which requires relating its two
 modalities. \Cref{tab:group} gives the results for every model we tested.
 
 \begin{table*}[t]\centering\small
-\caption{\textbf{The reasoning tasks, all models.} Stars: \emph{found}, the fraction of groups
-in which the text names an odd star with its property, and \emph{first}, the same for the first
-star named only; greedy. \emph{Test}: the $1{,}203$ test groups with an odd member.
-\emph{Never odd}: $1{,}000$ test-fold groups whose odd star was never the odd member of a
-training group. Galaxies: fraction of test galaxies with the correct agreement verdict, on
-$9{,}609$ star-forming and $1{,}068$ quiescent galaxies. $^\dagger$Opus 5.5 on a subset of
-$177$ test groups; on the same subset the latent narrators score $0.429$, $0.746$ and $0.780$
+\caption{\textbf{The reasoning tasks, all models.} Stars, greedy: \emph{prec.}, the fraction
+of named (star, property) pairs that are odd, over the answers that name at least one;
+\emph{found}, the fraction of groups in which the text names an odd star with its property;
+\emph{first}, the same for the first star named only. \emph{Test}: the $1{,}203$ test groups
+with an odd member. \emph{Never odd}: $1{,}000$ test-fold groups whose odd star was never the odd
+member of a training group. \emph{Hidden}: $166$ groups of hidden test stars, which do not
+appear in the clean narrator's training text (\Cref{tab:single}); the clean narrator names no
+star in $17.5\%$ of them, Opus 5.5 in none. Galaxies: fraction of test galaxies with the correct
+agreement verdict, on $9{,}609$ star-forming and $1{,}068$ quiescent galaxies.
+$^\dagger$Opus 5.5 on a subset of $177$ test groups; on the same subset the three narrators of
+the test columns score $0.529$, $0.831$ and $0.799$ (precision), $0.429$, $0.746$ and $0.780$
 (found) and $0.390$, $0.712$ and $0.718$ (first). --- : not run.}
 \label{tab:group}
-\begin{tabular}{llccccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccccc}
 \toprule
- & & \multicolumn{3}{c}{stars, odd star and property} & \multicolumn{2}{c}{galaxies, verdict} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-7}
- & & \multicolumn{2}{c}{test} & never odd & & \\
-input & model & found & first & found & star-forming & quiescent \\
+ & \multicolumn{8}{c}{stars, odd star and property} & \multicolumn{2}{c}{galaxies, verdict} \\
+\cmidrule(lr){2-9}\cmidrule(lr){10-11}
+ & \multicolumn{3}{c}{test} & \multicolumn{2}{c}{never odd} & \multicolumn{3}{c}{hidden} & & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+model & prec. & found & first & prec. & found & prec. & found & first & star-forming & quiescent \\
 \midrule
-raw observations & Opus 5.5, zero-shot         & 0.734$^\dagger$ & 0.429$^\dagger$ & --- & --- & --- \\
-                 & Opus 5.5, agent with code   & 0.734$^\dagger$ & 0.525$^\dagger$ & --- & --- & --- \\
+\multicolumn{11}{l}{\emph{raw observations}}\\
+Opus 5.5, zero-shot & 0.356$^\dagger$ & 0.734$^\dagger$ & 0.429$^\dagger$ & --- & --- & 0.339 & \textbf{0.717} & 0.506 & --- & --- \\
+Opus 5.5, agent     & 0.421$^\dagger$ & 0.734$^\dagger$ & 0.525$^\dagger$ & --- & --- & 0.411 & \textbf{0.717} & \textbf{0.554} & --- & --- \\
 \midrule
-latent tokens    & full fine-tune          & 0.403 & 0.367 & 0.304 & 0.980 & 0.884 \\
-                 & LoRA                    & 0.727 & 0.684 & 0.623 & \textbf{0.988} & 0.974 \\
-                 & LoRA $+$ tool           & \textbf{0.771} & \textbf{0.722} & \textbf{0.739} & 0.986 & \textbf{0.978} \\
+\multicolumn{11}{l}{\emph{latent tokens}}\\
+full fine-tune & 0.498 & 0.403 & 0.367 & 0.555 & 0.304 & --- & --- & --- & 0.980 & 0.884 \\
+LoRA           & 0.783 & 0.727 & 0.684 & 0.836 & 0.623 & --- & --- & --- & \textbf{0.988} & 0.974 \\
+LoRA $+$ tool  & \textbf{0.792} & \textbf{0.771} & \textbf{0.722} & \textbf{0.878} & \textbf{0.739} & --- & --- & --- & 0.986 & \textbf{0.978} \\
+LoRA, clean    & --- & --- & --- & --- & --- & \textbf{0.535} & 0.506 & 0.464 & --- & --- \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \textbf{Results.} On the population task, the training method determines the outcome. The fully
-fine-tuned narrator names an odd star and its property in $40\%$ of the test groups; the LoRA
-narrator does so in $73\%$, and $77\%$ with the tool. Test stars also appear in training
+fine-tuned narrator names an odd star and its property in $40\%$ of the test groups, and half of
+the pairs it names are odd (precision $0.50$); the LoRA narrator finds one in $73\%$ with precision
+$0.78$, and in $77\%$ with precision $0.79$ with the tool. Test stars also appear in training
 (\Cref{sec:data}), so a narrator could recall which star was odd instead of finding it. We
 therefore also built $1{,}000$ \emph{never-odd} groups from the test fold, whose odd star was
 never the odd member of a training group ($2.3\%$ of candidate groups pass this filter). The
-ordering is the same on these groups ($0.30$, $0.62$ and $0.74$). The filter changes the mix of
+ordering is the same on these groups (found $0.30$, $0.62$ and $0.74$; precision $0.55$, $0.84$
+and $0.88$). The filter changes the mix of
 odd stars: binarity makes the star odd in $54\%$ of these groups against $26\%$ of the test
 groups, and metallicity in $1\%$. We therefore compare models within each set, not across sets.
 
@@ -219,15 +257,19 @@ that of the narrator trained without the tool, and on the test groups zeroing it
 
 We give Claude Opus 5.5 each star's raw observations: plots of its Kepler and TESS light
 curves and its LAMOST and APOGEE spectra, and its photometry as text, with no derived stellar
-parameters (\Cref{app:frontier}). On a subset of $177$ test groups, Opus finds an odd star as
-often as the LoRA narrators ($0.73$, against $0.75$ and $0.78$; $p\ge0.37$) and more often than
-the fully fine-tuned one ($0.43$, $p<10^{-7}$), but it names about five stars per group where the
-narrators name one or two, and only $36\%$ of the stars it names are odd, against $80$--$83\%$
-for the LoRA narrators (\Cref{tab:frontier}). Its first-named star is odd, with the right
-property, in $43\%$ of groups, against $71\%$ and $72\%$ for the LoRA narrators ($p<10^{-6}$),
-the level of the fully fine-tuned narrator ($39\%$, $p=0.53$). An agent that can run code on
-the unbinned observations, with star identifiers and coordinates hidden, raises this to $53\%$
-($p=0.003$ against zero-shot), still below the LoRA narrators ($p<10^{-3}$). We count a star
+parameters (\Cref{app:frontier}). We compare it with the clean narrator on the $166$ hidden
+groups, whose stars no model has read about (\Cref{tab:group}). Opus names about four stars per
+group where the clean narrator names one, so it finds an odd star more often ($0.72$ against
+$0.51$, $p=10^{-4}$), but only $34\%$ of the pairs it names are odd, against $54\%$ for the clean
+narrator ($p=2\times10^{-5}$, on the $137$ groups where both name a star). An agent that can run
+code on the unbinned observations, with star identifiers and coordinates hidden, raises the
+precision to $41\%$ ($p=3\times10^{-4}$ against zero-shot), still below the clean narrator
+($p=0.02$). The first-named star does not separate them: it is odd in $51\%$ (zero-shot) and $55\%$
+(agent) of groups, against $46\%$ for the clean narrator ($p\ge0.14$). Against the narrators
+trained on every test star the gap is larger: on a subset of $177$ test groups, Opus finds an odd
+star as often as the LoRA narrators ($0.73$, against $0.75$ and $0.78$; $p\ge0.37$), with precision
+$0.36$ zero-shot and $0.42$ as an agent against $0.80$--$0.83$, and its first-named star is odd in
+$43\%$ and $53\%$ of groups against $71\%$ and $72\%$ ($p<10^{-3}$; \Cref{tab:frontier}). We count a star
 as odd from a $75\%$ majority, the more lenient of the two thresholds we tried; it favours the
 frontier model, whose answers depend more on it: with $80\%$ its first-named score falls to
 $28\%$, while the three narrators' scores fall by at most $0.05$ (\Cref{app:eval}). The
@@ -330,19 +372,26 @@ appears in training, and the narrator can memorize the values written about it. 
 fully fine-tuned narrator gives the exact temperature in $35\%$ of its statements and the LoRA
 narrator in $28\%$, against $0.5\%$ for a probe on the same tokens, and almost every exact value
 appears in a training text about the same star (\Cref{app:memo}). To test whether this copying
-raises accuracy, we trained a LoRA narrator on text from which a random half of the test stars
-was removed (\Cref{tab:halfhidden}). On the removed half it cannot copy: it states the exact
-temperature in $0.6\%$ of its statements. Yet relative to the probes on the same stars it scores
-as the LoRA narrator of \Cref{tab:single} does: both are at the probes' level on temperature
-and surface gravity, and on radius the narrator without the stars is above them. Copying changes the stated digits, not the accuracy. The exception is mass,
-where the narrator of \Cref{tab:single} exceeds the probes ($0.94$ against $0.85$) and the
-narrator without the stars does not ($0.83$ against $0.84$); this advantage may be recall. Whether a model memorizes the result of reasoning is a different
+raises accuracy, we trained the clean narrator: a LoRA narrator trained on text from which a random half of the test stars was removed
+(\Cref{tab:halfhidden}). The remaining text describes each of the other test stars $16$ times on
+average, against $30$ in the full training text. On the removed half the clean narrator cannot
+copy: it states the exact temperature in $0.4\%$ of its statements, as the probe does. It still
+reaches the probes: it is within $0.03$ of the linear probe or above it on every property except
+age ($0.22$ against $0.43$). On the half it has read about, it copies (exact temperature in $10\%$
+of its statements) and rises above the probes, most on mass ($0.92$ against $0.84$) and radius
+($0.98$ against $0.92$). Copying therefore adds a few points to a description that reaches the
+probes without it. On pairs the two halves score the same ($0.942$ and $0.945$). Whether a model memorizes the result of reasoning is a different
 question, with wider implications: modern LLMs have seen data on many of the objects they are
 asked about. We test it on the never-odd groups (\Cref{sec:population}). There, the narrators
-keep their order on every measure, and LoRA's gain over full fine-tuning is $0.34$, against $0.30$
-on the test groups (\Cref{tab:group}; by named star and property in \Cref{tab:adversarial}). The narrator thus copies values, but finds the odd
+keep their order on every measure, and LoRA's gain over full fine-tuning is $0.32$, as on the
+test groups (\Cref{tab:group}; by named star and property in \Cref{tab:adversarial}). The narrator thus copies values, but finds the odd
 star from the input.
 
-On groups, the narrator trained without half of the test stars scores higher on the half it has
-read about ($0.41$ against $0.30$). In most of these groups the odd star was also the odd member
-of a training group, the recall that the never-odd groups control for.
+On groups, the clean narrator scores higher on the half it has read about (found $0.63$ against
+$0.56$, precision $0.64$ against $0.57$). In $89\%$ of these groups the odd star was also the odd
+member of a training group; in the remaining $128$ the clean narrator finds an odd star in $45\%$,
+no more often than on the hidden half. The gain is thus the recall that the never-odd groups
+control for. The clean narrator also scores lower than the LoRA narrator of \Cref{tab:group}
+(found $0.56$ on all $1{,}172$ hidden groups, against $0.73$ on the test groups); its training text is
+smaller ($16$ descriptions per remaining test star, against $30$), and the two sets of groups differ, so we compare
+models only within a set.

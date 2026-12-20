@@ -213,7 +213,7 @@ what could be copied & data & test & finding \\
 wording & galaxies & data augmentation (\Cref{app:recipe}) & copied when only the input format varies; the paper sentences remove it \\
 values about one object & stars, galaxies & narrator against probes and against the training text (\Cref{app:probevsnarrator}) & exact values copied when the training text gives them \\
 the answer to a reasoning question & stars & never-odd groups (\Cref{tab:adversarial}) & not recalled; LoRA's gain holds, and the tool's is larger \\
-whether copying raises accuracy & stars & half of the test stars removed from training (\Cref{tab:halfhidden}) & no, except possibly on mass; on groups, a gain from recalled odd members \\
+whether copying raises accuracy & stars & half of the test stars removed from training (\Cref{tab:halfhidden}) & a few points, most on mass and radius; without it the narrator reaches the probes on all but age; on groups, a gain from recalled odd members \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -270,45 +270,53 @@ tool narrator against the LoRA narrator.}
 which leaves a non-random subset of statements. A direct test removes the text instead: we split
 the test stars at random into two halves, removed every training description that mentions a
 star of one half (the \emph{hidden} stars), kept the other half (the \emph{shown} stars), and
-trained a LoRA narrator on the rest. Test pairs and groups are built inside each half, so none
-mixes the two. On the hidden stars the narrator cannot copy. \Cref{tab:halfhidden} compares it,
-relative to the probes on the same stars, with the LoRA narrator of \Cref{tab:single}, which
-copies the exact temperature in $28\%$ of its statements. Both narrators are at the probes'
-level on temperature and surface gravity; on radius the narrator without the stars is above
-the probes. Only on mass does copying go with higher accuracy ($0.94$ against $0.85$ for the
-narrator of \Cref{tab:single}, $0.83$ against $0.84$ without the stars). The remaining text
-describes each shown star less often than the full training text ($7$ training texts on average,
-against $30$), and the narrator copies almost nothing on the shown half either; the two halves
-score the same on single stars and pairs. On groups, the shown half scores $0.09$ higher ($0.56$
-against $0.47$, $p=10^{-5}$). In $89\%$ of the shown groups the odd star was also the odd
-member of a training group; in the remaining $128$ groups the score is $0.42$, no higher than
-on the hidden half ($p=0.26$). Having read about the stars thus helps on groups through the recall that the
-never-odd groups of \Cref{tab:adversarial} control for.
+trained a LoRA narrator, the clean narrator of \Cref{tab:single,tab:pair,tab:group}, on the
+rest. The remaining text describes each shown star $16$ times on average, against $30$ in the
+full training text. Test pairs and groups are built inside each half, so none mixes the two. On
+the hidden stars the narrator cannot copy: it gives the exact temperature in $0.4\%$ of its
+statements, as the probe does (\Cref{tab:halfhidden}). Relative to the probes on the same stars,
+it is within $0.03$ of the linear probe or above it on every property except age, where it states
+a value more often than the probe can support ($0.22$ against $0.43$). On the shown stars it
+copies the exact temperature in $10\%$ of its statements and is above the probes on every
+property except age, by $0.02$ on temperature and up to $0.08$ on mass; the LoRA narrator of
+\Cref{tab:single}, which read every test star $30$ times, copies more ($28\%$) and has larger
+margins on mass, evolutionary state and the metallicity quartile. Copying thus adds a few points
+on single stars. On pairs the two halves score the same ($0.942$ and $0.945$). On groups, the
+shown half scores $0.07$ higher (found $0.63$ against $0.56$, $p<10^{-3}$; precision $0.64$ against
+$0.57$). In $89\%$ of the shown groups the odd star was also the odd member of a training group;
+in the remaining $128$ groups the score is $0.45$, no higher than on the hidden half. Having read
+about the stars thus helps on groups through the recall that the never-odd groups of
+\Cref{tab:adversarial} control for. A narrator trained on fewer descriptions per star ($7$ per
+shown star) copied almost nothing and scored the same on both halves on single stars and
+pairs.
 
 \begin{table}[h]\centering\small
-\caption{\textbf{Does copying raise accuracy?} \emph{Hidden}, \emph{shown}: a LoRA narrator
-trained without the hidden half of the test stars, scored on both halves. \emph{Full}: the LoRA
+\caption{\textbf{Does copying raise accuracy?} \emph{Hidden}, \emph{shown}: the clean narrator,
+a LoRA narrator trained without the hidden half of the test stars, scored on both halves. \emph{Full}: the LoRA
 narrator of \Cref{tab:single}, which was trained on text about every test star, on all test
-stars. Exact: fraction of temperature statements with the exact catalog value. $R^2$ on the stars
-where the text states the property, and in parentheses that of a linear / non-linear probe on
-the same stars. Pairs: fraction of correct comparisons. Groups: fraction of groups in which the
-text names an odd star and its property, found as in \Cref{tab:group} ($1{,}172$ hidden and
-$1{,}200$ shown groups).}
+stars. Exact: fraction of temperature statements with the exact catalog value. $R^2$ for numerical
+properties and balanced accuracy for classes, on the stars where the text states the property,
+and in parentheses that of a linear / non-linear probe on the same stars, as in \Cref{tab:single}. Pairs: fraction of correct comparisons. Groups: found and precision as in \Cref{tab:group}
+($1{,}172$ hidden and $1{,}200$ shown groups).}
 \label{tab:halfhidden}
 \begin{tabular}{lccc}
 \toprule
  & hidden & shown & full \\
 \midrule
-exact temperature, narrator & 0.006 & 0.008 & 0.281 \\
+exact temperature, narrator & 0.004 & 0.098 & 0.281 \\
 exact temperature, probe & 0.005 & 0.004 & 0.005 \\
 \midrule
-$T_\mathrm{eff}$ & 0.95 (0.95/0.96) & 0.96 (0.96/0.96) & 0.92 (0.92/0.93) \\
-$\log g$ & 0.96 (0.95/0.97) & 0.96 (0.95/0.96) & 0.97 (0.94/0.96) \\
-mass & 0.83 (0.84/0.84) & 0.83 (0.84/0.84) & 0.94 (0.85/0.85) \\
-radius & 0.96 (0.93/0.94) & 0.95 (0.93/0.96) & 0.96 (0.96/0.96) \\
+$T_\mathrm{eff}$ & 0.91 (0.93/0.94) & 0.94 (0.92/0.93) & 0.92 (0.92/0.93) \\
+$\log g$ & 0.95 (0.94/0.96) & 0.96 (0.94/0.96) & 0.97 (0.94/0.96) \\
+mass & 0.83 (0.85/0.85) & 0.92 (0.84/0.84) & 0.94 (0.85/0.85) \\
+radius & 0.94 (0.93/0.95) & 0.98 (0.92/0.94) & 0.96 (0.96/0.96) \\
+age & 0.22 (0.43/0.42) & 0.32 (0.39/0.38) & 0.37 (0.35/0.34) \\
+evolutionary state & 0.85 (0.83/0.83) & 0.89 (0.83/0.83) & 0.93 (0.83/0.83) \\
+metallicity quartile & 0.67 (0.66/0.66) & 0.70 (0.65/0.65) & 0.73 (0.66/0.66) \\
 \midrule
-pairs, comparisons correct & 0.952 & 0.943 & --- \\
-groups, found & 0.474 & 0.564 & --- \\
+pairs, comparisons correct & 0.942 & 0.945 & --- \\
+groups, found & 0.555 & 0.627 & --- \\
+groups, precision & 0.573 & 0.644 & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -764,8 +772,9 @@ The comparison with the narrators therefore does not depend on the probe. The na
 states the exact catalog temperature, to the kelvin, in $35\%$ of its statements, against
 $0.5\%$ for the probe. Almost every such value
 appears in a training description of the same star, which exists for $99.2\%$ of test stars
-(\Cref{sec:data}). This copying does not raise its accuracy: on stars removed from its training text,
-a LoRA narrator stands in the same relation to the probes, except on mass (\Cref{tab:halfhidden}).
+(\Cref{sec:data}). This copying adds a few points: on stars removed from its training text,
+a LoRA narrator is within $0.03$ of the linear probe or above it on every property except age,
+and on the stars it has read about it is above the probes (\Cref{tab:halfhidden}).
 
 \paragraph{Galaxies.} No test galaxy appears in the training text. The non-linear probe
 improves substantially on the linear one for galaxies (on all test galaxies, e.g.\
