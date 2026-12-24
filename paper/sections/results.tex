@@ -173,68 +173,68 @@ $17.5\%$ of groups it names no star. Opus zero-shot has lower \emph{precision} b
 % $p=0.15$). The fully fine-tuned narrator is \tba. Since every star adds the same number of
 % tokens, a larger group is also a longer input, and our data cannot separate the two.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.6\linewidth]{figs/score_vs_group_size_strict_hidden.pdf}
-  \caption{
-  Score of \Cref{tab:group} (found: the narrator names an odd star and its property)
-  as a function of the number of stars in the group, on the $1{,}172$ test groups. Error bars
-  are $95\%$ intervals. Dashed line: $1/N$, the chance of picking a given star at random. The
-  fully fine-tuned narrator is \tba.}
-  \label{fig:groupsize}
-\end{figure}
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=0.6\linewidth]{figs/score_vs_group_size_strict_hidden.pdf}
+%   \caption{
+%   Score of \Cref{tab:group} (found: the narrator names an odd star and its property)
+%   as a function of the number of stars in the group, on the $1{,}172$ test groups. Error bars
+%   are $95\%$ intervals. Dashed line: $1/N$, the chance of picking a given star at random. The
+%   fully fine-tuned narrator is \tba.}
+%   \label{fig:groupsize}
+% \end{figure}
 
-\textbf{The features contain the answer.} To test whether the failure lies in the tokens or in
-the readout, we rank the members of each group with a linear probe on the same features
-(\Cref{app:probe}). For each odd star on a continuous property (temperature, surface gravity,
-metallicity), we ask whether a star with the odd label is the most extreme member of its group
-by the probe's prediction. Binarity and cluster membership cannot be ranked this way. We score
-the narrators on the same odd stars with the same rule: credit when the text calls out a star
-with the odd label. \Cref{tab:probegroup} shows the result on the $1{,}172$ test groups. Ranked
-by the probe, the features place a qualifying star first nearly as often as the true catalog
-values do ($0.68$ against $0.71$), so the information the task needs is in the features. The
-LoRA narrator is below the probe ($0.52$ against $0.68$, $p<10^{-15}$): far below it on dwarfs
-and giants ($0.41$ against $0.88$) and above it on metallicity ($0.61$ against $0.43$;
-\Cref{app:probe}). The fully fine-tuned narrator is \tba. The two readouts differ in kind: the
-probe ranks by distance from the group median, while the labels are thresholds. We therefore do
-not claim that the narrator reaches the limit of the features, only that the features hold the
-answer.
+% \textbf{The features contain the answer.} To test whether the failure lies in the tokens or in
+% the readout, we rank the members of each group with a linear probe on the same features
+% (\Cref{app:probe}). For each odd star on a continuous property (temperature, surface gravity,
+% metallicity), we ask whether a star with the odd label is the most extreme member of its group
+% by the probe's prediction. Binarity and cluster membership cannot be ranked this way. We score
+% the narrators on the same odd stars with the same rule: credit when the text calls out a star
+% with the odd label. \Cref{tab:probegroup} shows the result on the $1{,}172$ test groups. Ranked
+% by the probe, the features place a qualifying star first nearly as often as the true catalog
+% values do ($0.68$ against $0.71$), so the information the task needs is in the features. The
+% LoRA narrator is below the probe ($0.52$ against $0.68$, $p<10^{-15}$): far below it on dwarfs
+% and giants ($0.41$ against $0.88$) and above it on metallicity ($0.61$ against $0.43$;
+% \Cref{app:probe}). The fully fine-tuned narrator is \tba. The two readouts differ in kind: the
+% probe ranks by distance from the group median, while the labels are thresholds. We therefore do
+% not claim that the narrator reaches the limit of the features, only that the features hold the
+% answer.
 
-\begin{table}[h]\centering\small
-\caption{\textbf{Ranking probe and narrators on the same odd stars.} Odd stars on a
-continuous property, credited if a star with the odd label is ranked first (probe, catalog) or
-called out by the text (narrators). $1{,}340$ odd stars in $906$ of the $1{,}172$ test groups.
-$p$: exact McNemar against the probe.}
-\label{tab:probegroup}
-\begin{tabular}{lc}
-\toprule
- & test groups \\
-\midrule
-catalog values, ranked & 0.710 \\
-linear probe, ranked   & 0.675 \\
-\midrule
-full fine-tune         & \tba \\
-LoRA                   & 0.516 ($p<10^{-15}$) \\
-\bottomrule
-\end{tabular}
-\end{table}
+% \begin{table}[h]\centering\small
+% \caption{\textbf{Ranking probe and narrators on the same odd stars.} Odd stars on a
+% continuous property, credited if a star with the odd label is ranked first (probe, catalog) or
+% called out by the text (narrators). $1{,}340$ odd stars in $906$ of the $1{,}172$ test groups.
+% $p$: exact McNemar against the probe.}
+% \label{tab:probegroup}
+% \begin{tabular}{lc}
+% \toprule
+%  & test groups \\
+% \midrule
+% catalog values, ranked & 0.710 \\
+% linear probe, ranked   & 0.675 \\
+% \midrule
+% full fine-tune         & \tba \\
+% LoRA                   & 0.516 ($p<10^{-15}$) \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
 
 \begin{figure*}[t]
   \centering
   \input{figs/example_generations}
-  \caption{\textbf{Example generations on the two reasoning tasks}, verbatim and
-  decoded greedily. \emph{Left}: a quenched disk, whose shape and star-formation
-  history disagree. The LoRA narrator without the tool token states the shape,
-  the star-formation state and the verdict correctly, as it does for $97$--$99\%$
-  of test galaxies. \emph{Right}: a group of four test stars containing one giant. The
-  LoRA narrator, which never read about these stars, names the giant, with values close to the
+  \caption{\textbf{Example generations on the two reasoning tasks.} \emph{Left}: a quenched disk, whose shape and star-formation
+  history disagree. The LoRA narrator states the shape,
+  the star-formation state and the verdict correctly. \emph{Right}: a group of four test stars containing one giant. The
+  LoRA narrator names the giant, with values close to the
   catalog; it calls all four stars single, although the giant is a binary.}
   \label{fig:examples}
 \end{figure*}
 
 \subsection{Memorization controls}\label{sec:memorization}
-No test star appears in the training text, so the results above do not depend on what the
-narrator read about a star. To measure what reading about a star adds, we also score the stellar
+In the above results, no test star appears in the training text, so the results above do not depend on what the
+narrator read about a star. While this is the standard approach for comparison between models, this does not always represent the scientific research, where we can ask \emph{new questions about known stars}. For example, stars are thought to be single by default. With better observations, some of them are relabeled as binaries. This scenario poses an important question about scientific LLMs: whether they memorize the samples they saw during training and how it affects downstream tasks.
+
+To measure this, we also score the stellar
 narrators on $9{,}434$ \emph{shown} stars: stars from the same catalog fold as the test stars,
 drawn at random with them, whose descriptions stay in the training text, which describes each
 of them $16$ times on average (\Cref{tab:halfhidden}).
