@@ -1,38 +1,27 @@
 % !TEX root = ../main.tex
 \section{Results}\label{sec:results}
-% We ask whether a learned representation is a sufficient interface for a language model to
-% analyse data, beyond describing it. Two reference points bracket every result. Probes trained on
-% the same features show what the representation contains. Frontier models given the raw
-% observations show what is reachable without it. The progression from single objects to pairs
-% to groups is tested on stars; galaxies test description and the effect of the adaptation
-% method on a single-object reasoning task. All narrators use AstroSage-8B
-% \citep{haan2025_astrosage}; with the same training, Llama-3.1-8B gives the same results to
-% within $0.05$ on every single-object and pair metric (\Cref{app:basemodel}).
 
 \subsection{Describing single objects}\label{sec:description}
 The first task is to describe a single object. We compare each narrator with linear probes
 trained on the tokens it reads: ridge regression for numerical properties and logistic
-regression for classes, fit on the training objects and evaluated on the test objects. We
+regression for classes, fit on the training objects and evaluated on the test objects. We also report a non-linear probe, an
+MLP with one hidden layer of $512$ units. We
 report $R^2$ for numerical properties and balanced accuracy for classes. A narrator does not
 state every property for every object, so we score it only on the objects for which it states
 the property and evaluate the probe on the same objects. A narrator that matches the probe
-conveys the information that the tokens encode linearly. We also report a non-linear probe, an
-MLP with one hidden layer of $512$ units. \Cref{tab:single} gives the results.
+conveys the information that the tokens encode linearly. \Cref{tab:single} gives the results, with the linear and MLP probes in parentheses.
 
 \begin{table*}[t]\centering\small
 \caption{\textbf{Describing single objects: models against probes on the same objects.}
-Greedy. Each cell gives the model's score on the objects where its text states the property
-and, in parentheses, the score of a linear / non-linear probe on the narrator's tokens for the
+Each cell gives the model's score on the objects where its text states the property
+and, in parentheses, the score of a linear / MLP probe on the narrator's tokens for the
 same objects. $R^2$ for numerical properties, balanced accuracy for classes. Bold: the best
 model in each row. Every column uses the same objects. Stars: $728$ test stars. Galaxies: $1{,}371$ test
-galaxies (every second test galaxy whose image stamps match the narrators' inputs); no test galaxy appears in any training
-text. Opus 5.5 reads the raw observations zero-shot: for stars, plots of the light curves and
+galaxies. Opus 5.5 reads the raw observations zero-shot: for stars, plots of the light curves and
 spectra and the photometry as text; for galaxies, the JWST image stamps and the star-formation
-history (SFH). It states numbers and the visual classes; its other classes are assigned from
-its stated numbers with the catalog thresholds, and its formation age is not scored (the catalog
-quantity differs from the definition it was given). The agent is Opus 5.5 running code on the
-unbinned observations, with identifiers and coordinates hidden; it could download public code
-and models (e.g.\ astroNN, The Payne) but queried no catalog (\Cref{app:frontier}). How often
+history (SFH). The agent is Opus 5.5 running code on the
+raw observations, with identifiers and coordinates hidden; it could download public code
+and models but queried no catalog (\Cref{app:frontier}). How often
 each model states each property is in \Cref{app:probevsnarrator}. The SFH trend and SFH trend
 index are defined over five time windows (\Cref{app:templater}); each statement is scored
 against the window it names. \tba: the stellar fully fine-tuned narrator is being retrained.}
@@ -64,34 +53,19 @@ disturbance & 0.65 (0.86/0.83) & \textbf{0.83} (0.86/0.86) & 0.69 (0.85/0.84) & 
 \end{tabular}
 \end{table*}
 
-\textbf{Stars.} On the test stars the LoRA narrator is within $0.02$ of the linear or MLP probe or above it on every property
+\textbf{Stars.} On the test stars the LoRA narrator is within $0.02$ of the probes or above it on every property
 except age. Opus 5.5, reading the raw observations
-zero-shot, matches or exceeds the linear probe on radius and evolutionary state ($R^2=0.95$;
-balanced accuracy $0.87$), is close to it on surface gravity ($0.92$ against $0.94$), stays below
-it on temperature, mass and age, and is near chance on the metallicity quartile (balanced
-accuracy $0.25$). Running code on the unbinned observations changes every property by at most
-$0.06$, except age, which falls ($-0.20\to-0.35$). The LoRA narrator is above both on
-temperature, mass, age and the metallicity quartile, level with them on surface gravity and
-evolutionary state (within $0.02$), and below them on radius ($0.87$ against $0.94$--$0.95$).
+zero-shot is below the narrator on every property except radius and evolutionary state. Opus 5.5 as an agent performs slightly better than zero-shot, but still clearly below the narrator in four out of seven properties, marginally better on two, and clearly better only on radius. We see that the narrator performances are generally very close to the probe performance, while Opus 5.5 deviates more. This might explain, for example, why radius is the only property for which Opus is better: it was able to derive the radius from general physical knowledge, which exceeds the radius information stored in the features.  
 
-\textbf{Galaxies.} No test galaxy appears in the training text, so recall is not possible. On
+\textbf{Galaxies.} On
 all five numerical properties, both narrators match or exceed the linear probe on the same
 galaxies. On classes, both are within $0.03$ of the linear probe for morphology, quenching state
 and SFH trend; on disturbance the LoRA narrator is $0.03$ below it and the fully fine-tuned
-narrator $0.21$ below ($0.65$ against $0.86$). Their main limitation is coverage: both state the
+narrator is much worse ($0.65$ against $0.86$). Their main limitation is coverage: both state the
 stellar mass for only $8\%$ of galaxies, and the redshift for $19\%$ (full fine-tune) and $10\%$
 (LoRA), although the probe recovers both well. Opus 5.5, reading the image stamps and the SFH
-zero-shot, comes close to the probes only on the specific star-formation rate ($R^2=0.97$); it
-falls well below them on stellar mass and redshift ($0.52$ and $0.63$) and on morphology
-(balanced accuracy $0.36$), and below the LoRA narrator on every property and on every galaxy
-comparison (\Cref{tab:pair}). Running code does not help: the agent stays within $0.04$ of the
-zero-shot scores on every property. Redshift and the SFH shape can be read from the SFH alone,
-which zero-shot already does, and the stamps' flux unit cannot be calibrated from a single
-galaxy.
-
-Single-object description therefore reaches the level of a linear probe on the same tokens,
-including on galaxies, where recall is excluded. The harder question is whether the same
-interface supports reasoning across several objects.
+zero-shot, comes close to the probes and narrator only on the specific star-formation rate ($R^2=0.97$); it
+falls well below them on all other properties. Similar to the stellar case, Opus 5.5 in agentic mode slightly improves the results over zero-shot but is still well below the narrator in all properties except specific star-formation rate. 
 
 \subsection{Comparing two objects}\label{sec:pairs}
 The second task is to compare two objects. The narrator reads the tokens of both objects and
@@ -136,7 +110,7 @@ redshift bin & 0.88 (0.94/0.93) & \textbf{0.88} (0.95/0.93) & 0.56 (0.92/0.92) &
 \end{tabular}
 \end{table*}
 
-On the $728$ test pairs, the LoRA narrator matches or exceeds both probes on temperature,
+\textbf{Stars.} On the $728$ test pairs, the LoRA narrator matches or exceeds both probes on temperature,
 surface gravity, mass and radius, but rarely states an age or metallicity comparison. Opus 5.5,
 reading the raw observations zero-shot or as an agent, exceeds both probes on surface gravity
 and radius, is within $0.06$ of them on temperature and mass, and falls well below them on age
@@ -144,25 +118,16 @@ and metallicity. It is below the LoRA narrator on temperature and mass (by $0.05
 and level with it on surface gravity and radius (within $0.02$). Running code does not help:
 the agent states $85\%$ of its comparisons correctly, against $87\%$ zero-shot.
 
-On galaxies the result is reversed. Both narrators are below both probes on every relation: the
-fully fine-tuned narrator by $0.02$ to $0.08$ against the linear probe and $0.05$ to $0.10$
-against the non-linear probe, the LoRA narrator by $0.01$ to $0.06$ and $0.05$ to $0.08$.
-Opus 5.5 is further below: zero-shot it is $0.14$ to $0.36$ below the linear probe. Running code
-raises it on redshift and morphology ($0.56\to0.67$ and $0.45\to0.51$), but it stays below both
-narrators on every relation.
+\textbf{Galaxy.} On galaxies both narrators are well above both Opus variants, as in~\Cref{tab:single}. However, probes are better on all properties. 
 
 \subsection{Reasoning across objects and modalities}\label{sec:population}
 The third task requires reasoning: the answer is not stated for any single object or
 modality and must be inferred by combining them. We test two forms. In the stellar
 \emph{population task}, the narrator reads a group of $4$ to $32$ stars and must name the member
 that does not belong and the property in which it differs, which requires comparing every
-member with the rest. A group can contain more than one odd star: the stars it was built
-around, and any member that differs from at least $75\%$ of the group in evolutionary state,
-temperature, metallicity, binarity or open-cluster membership. We read every (star, property)
-pair the text names and report three scores. \emph{Precision} is the fraction of named pairs
-that are odd, over the answers that name at least one: given an answer, how likely it is to be
-correct. \emph{Found} is the fraction of groups in which at least one named pair is odd; it
-rises with the number of stars named. \emph{First} scores only the first star named, so that
+member with the rest. A group can contain more than one odd star: Each star is labeled with a binary label on five properties (giant/dwarf, hot/cool, metal-rich/poor, binary/single, cluster/field; stars between the class limits get no label on that axis). A star is odd if at least $75\%$ of the labelled members share the other label on some property. We read every (star, property)
+pair, and report three scores. \emph{Precision} is the fraction of named pairs that are odd, over the answers that name at least one: given an answer, how likely it is to be
+correct. \emph{Found} is the fraction of groups in which at least one named pair is odd; it rises with the number of stars named. \emph{First} scores only the first star named, so that
 naming more stars does not raise it (\Cref{app:eval}). In the galaxy \emph{cross modal task}, the narrator must state whether
 a galaxy's shape agrees with its star-formation history, which requires relating its two
 modalities. \Cref{tab:group} gives the results.
@@ -193,12 +158,9 @@ Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.944 & 0.832 \\
 \end{table*}
 
 \textbf{Results.} On the $166$ test groups, the LoRA narrator names an odd star and its
-property in $51\%$ of groups, and $54\%$ of the (star, property) pairs it names are odd; in
+property in $51\%$ of groups, and $54\%$ of the (star, property) pairs it names are correct; in
 $17.5\%$ of groups it names no star. On all $1{,}172$ test groups it finds an odd star in
-$56\%$. The fully fine-tuned narrator is \tba. Because no test star appears in the training
-text, neither their values nor which of them is odd can be recalled; \Cref{sec:memorization} tests
-what reading about the stars adds.
-The tool's effect is \tba.
+$56\%$. 
 
 We give Claude Opus 5.5 each star's raw observations: plots of its Kepler and TESS light
 curves and its LAMOST and APOGEE spectra, and its photometry as text, with no derived stellar
