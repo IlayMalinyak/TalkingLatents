@@ -157,26 +157,13 @@ Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.981 & 0.620 \\
 \end{tabular}
 \end{table*}
 
-\textbf{Results.} On the $166$ test groups, the LoRA narrator names an odd star and its
+\textbf{Stars.} On the $166$ test groups, the LoRA narrator names an odd star and its
 property in $51\%$ of groups, and $54\%$ of the (star, property) pairs it names are correct; in
 $17.5\%$ of groups it names no star. Opus zero-shot has lower \emph{precision} but higher \emph{found}. Namely, Opus 5.5 zero-shot named more stars but is less accurate than the narrator. Opus 5.5 agent has the same \emph{found} as the zero-shot variant but better precision. However, it is still below the narrator in \emph{precision}. Both Opus variants named an odd star as the first star more than the narrator does.
 
-We give Claude Opus 5.5 each star's raw observations: plots of its Kepler and TESS light
-curves and its LAMOST and APOGEE spectra, and its photometry as text, with no derived stellar
-parameters (\Cref{app:frontier}). We compare it with the LoRA narrator on the $166$ test
-groups, whose stars no model has read about (\Cref{tab:group}). Opus names about four stars per
-group where the LoRA narrator names one, so it finds an odd star more often ($0.72$ against
-$0.51$, $p=10^{-4}$), but only $34\%$ of the pairs it names are odd, against $54\%$ for the LoRA
-narrator ($p=2\times10^{-5}$, on the $137$ groups where both name a star). An agent that can run
-code on the unbinned observations, with star identifiers and coordinates hidden, raises the
-precision to $41\%$ ($p=3\times10^{-4}$ against zero-shot), still below the LoRA narrator
-($p=0.02$). The first-named star does not separate them: it is odd in $51\%$ (zero-shot) and $55\%$
-(agent) of groups, against $46\%$ for the LoRA narrator ($p\ge0.14$). We count a star as odd
-from a $75\%$ majority, the more lenient of the two thresholds we tried, because it favours the
-frontier model: with $80\%$ the first-named score falls from $0.51$ to $0.36$ (zero-shot) and
-from $0.55$ to $0.40$ (agent), and the LoRA narrator's from $0.46$ to $0.40$ (\Cref{app:eval}). The
-frontier models were not trained on this task; the comparison measures what a general-purpose
-model does without training.
+
+\textbf{Galaxy.}
+
 
 On the agreement task, both narrators reach $0.98$--$0.99$ on star-forming galaxies. On
 quiescent galaxies the fully fine-tuned narrator falls to $0.89$, against $0.98$ for LoRA; on all
