@@ -1,24 +1,3 @@
 % !TEX root = ../main.tex
 \section{Conclusion}
-We asked whether a learned scientific representation is a sufficient interface for a language
-model to analyse data, beyond describing it. For description it is: on stars and on galaxies the
-narrator states properties of single objects about as well as a linear probe on the same
-features. For reasoning over a group of stars, the answer
-depends on adaptation. A narrator trained with LoRA on a frozen base, on the same text and
-features, finds it in about half of the groups at every group size, among stars it never read
-about; the fully fine-tuned narrator \tba. On galaxies LoRA judges more reliably whether shape and star-formation history
-agree. A probe shows that the features hold the answer. Neither recipe was tuned, so we present this as a condition for
-the approach to work, not as a general ranking of the two methods.
 
-No test object appears in the training text. On stars the narrator has read about, it copies
-values, which adds only a few points to single stars and nothing to
-pairs; on groups it raises precision by $0.07$, even before it copies any value.
-
-A frontier model given the raw observations compares objects less accurately than the
-narrator and judges the galaxy agreement less accurately. In groups of stars it finds an odd
-star more often, because it names several stars per group, but fewer of the stars it names are
-odd. Running code helps it on groups and on galaxies whose shape and star formation disagree, and little on single objects
-and pairs.
-
-Some information lies outside the representation. A small model that receives catalog labels
-and returns its output as a latent token was tested as a preliminary extension (\tba). Why the frozen base preserves the ability to reason over a group remains open.

@@ -246,28 +246,10 @@ shown star: $7$, $10$ and $16$ records per star on average. \Cref{fig:ladder} sh
 temperature. On test stars this happens in under $1\%$ of statements for all three narrators, as
 often as for a probe on the same features. On shown stars it also stays under $1\%$ with $7$ and
 $10$ records per star, and rises to $10\%$ with $16$ (\Cref{fig:ladder}, first panel). The
-narrator copies values only once it has read about a star many times.
+narrator copies values only once it has read about a star many times. The other panels show the results on singles, pairs and groups. We see that for singles and pairs there is almost no difference between test and shown stars, while in the group task, shown stars are better.
+We conclude that memorization happens; it depends on the number of samples shown during training, and the effect on downstream tasks is not uniform: on the single task, the effect is small and occurs only when the number of shown samples during training is high; on the pair task, there is no effect; and on the reasoning task, the effect is larger and independent of the number of shown samples during training.
 
-\textbf{Single stars.} Copying raises accuracy only where it occurs. We use the metrics of
-\Cref{tab:single}, averaged over its seven properties. With $7$ and $10$ records per star, shown
-and test stars score the same ($0.80$ and $0.80$; $0.79$ and $0.78$). With $16$, shown stars score
-$0.81$ against $0.77$, most of it from mass ($0.92$ against $0.83$) and radius ($0.98$ against
-$0.94$; \Cref{tab:halfhidden}).
-
-\textbf{Pairs.} Reading about the stars does not help comparisons: for all three narrators,
-shown and test pairs score within $0.01$ of each other ($0.94$--$0.95$).
-
-\textbf{Groups.} Whether a model memorizes the result of reasoning is a different question, with
-wider implications: modern LLMs have seen data on many of the objects they are asked about.
-Precision is higher on shown groups for all three narrators, by $0.07$ ($p\le6\times10^{-4}$,
-permutation test), including the two that copy no values. Having read about the stars of a
-group thus makes the narrator's answers more precise, already before it copies any value.
-
-A larger training text also describes the other training stars more often, so the test scores
-change between narrators as well. The comparison that isolates memorization is shown against
-test stars for the same narrator.
-
-\begin{figure*}[t]\centering
+\begin{figure}[t]\centering
   \includegraphics[width=\linewidth]{figs/memorization_ladder.pdf}
   \caption{\textbf{When the narrator memorizes, and what it changes.} Three LoRA narrators trained
   on $7$, $10$ and $16$ records per shown star, scored on test and shown stars. \emph{Copying}:
@@ -276,24 +258,5 @@ test stars for the same narrator.
   seven properties. \emph{Pairs}: fraction of correct comparisons, as in \Cref{tab:pair}.
   \emph{Groups}: precision as in \Cref{tab:group} ($1{,}172$ test and $1{,}200$ shown groups).}
   \label{fig:ladder}
-\end{figure*}
+\end{figure}
 
-\begin{table}[t]\centering\small
-\caption{\textbf{Memorization by exposure}, the numbers of \Cref{fig:ladder}. Each pair of columns
-is one narrator, trained on $7$, $10$ or $16$ records per shown star, scored on test (t) and shown
-(s) stars. Groups: precision and found as in \Cref{tab:group}.}
-\label{tab:ladder}
-\begin{tabular}{lcccccc}
-\toprule
-records per shown star & \multicolumn{2}{c}{7} & \multicolumn{2}{c}{10} & \multicolumn{2}{c}{16} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
- & t & s & t & s & t & s \\
-\midrule
-exact temperature (\%) & 0.6 & 0.8 & 0.6 & 0.9 & 0.4 & 9.8 \\
-single stars, mean & 0.80 & 0.80 & 0.78 & 0.79 & 0.77 & 0.81 \\
-pairs, correct & 0.952 & 0.943 & 0.948 & 0.942 & 0.942 & 0.945 \\
-groups, precision & 0.413 & 0.485 & 0.498 & 0.573 & 0.573 & 0.644 \\
-groups, found & 0.474 & 0.564 & 0.546 & 0.623 & 0.555 & 0.627 \\
-\bottomrule
-\end{tabular}
-\end{table}
