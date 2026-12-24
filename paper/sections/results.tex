@@ -234,10 +234,12 @@ $17.5\%$ of groups it names no star. Opus zero-shot has lower \emph{precision} b
 In the above results, no test star appears in the training text, so the results above do not depend on what the
 narrator read about a star. While this is the standard approach for comparison between models, this does not always represent the scientific research, where we can ask \emph{new questions about known stars}. For example, stars are thought to be single by default. With better observations, some of them are relabeled as binaries. This scenario poses an important question about scientific LLMs: whether they memorize the samples they saw during training and how it affects downstream tasks.
 
-To measure this, we also score the stellar
-narrators on $9{,}434$ \emph{shown} stars: stars from the same catalog fold as the test stars,
-drawn at random with them, whose descriptions stay in the training text, which describes each
-of them $16$ times on average (\Cref{tab:halfhidden}).
+To measure this, we also score the stellar narrator on $9{,}434$ stars it read about during
+training, on the same three tasks as the test stars: single stars, pairs and groups. The
+training text describes each of these stars $16$ times on average, each time with different
+physical labels. We call them \emph{shown} stars. We split one set of stars at random into the
+test and the shown stars, so the two differ only in whether the narrator read about them
+(\Cref{tab:halfhidden}).
 
 On the shown stars the narrator copies: it states the exact catalog temperature in $10\%$ of its
 statements, against $0.4\%$ on the test stars, where it matches a probe on the same tokens
@@ -254,3 +256,20 @@ against $0.57$). In $89\%$ of the shown groups the odd star was also the odd mem
 group; in the remaining $128$ the narrator finds an odd star in $45\%$, no more often than on the
 test stars. Having read about the stars thus helps on groups by recalling which star was odd,
 which the test groups exclude.
+
+How much the narrator copies depends on how often it read about a star. We trained three
+LoRA narrators on training texts with $7$, $10$ and $16$ records per shown star on average; the
+last is the narrator used throughout (\Cref{fig:ladder}). The first two state the exact
+temperature of a shown star no more often than that of a test star (under $1\%$); only the third
+copies ($10\%$). On groups, the shown stars score $0.07$--$0.09$ higher at every size: the
+narrator recalls which star was odd before it copies values. A larger training text also
+describes the other training stars more often, so the test stars improve as well.
+
+\begin{figure}[t]\centering
+  \includegraphics[width=0.85\linewidth]{figs/memorization_ladder.pdf}
+  \caption{\textbf{Copying grows with exposure.} Three LoRA narrators trained on $7$, $10$ and
+  $16$ records per shown star. \emph{Left}: fraction of temperature statements with the exact
+  catalog value, on test and shown stars; dashed, a non-linear probe on the same features.
+  \emph{Right}: groups in which the narrator finds an odd star ($1{,}172$ test, $1{,}200$ shown groups).}
+  \label{fig:ladder}
+\end{figure}
