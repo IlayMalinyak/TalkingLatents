@@ -238,35 +238,72 @@ training, on the same three tasks as the test stars: single stars, pairs and gro
 training text describes each of these stars $16$ times on average, each time with different
 physical labels. We call them \emph{shown} stars, and we compare the performance on them with the performance on clean test stars.
 
-On the shown stars the narrator copies: it states the exact catalog temperature in $10\%$ of its
-statements, against $0.4\%$ on the test stars, where it matches a probe on the same tokens
-($0.5\%$). On the test stars it is within $0.03$ of the linear probe or above it on every
-property except age ($0.22$ against $0.43$). On the shown stars it rises above the probes, most on
-mass ($0.92$ against $0.84$) and radius ($0.98$ against $0.92$). Copying therefore adds a few
-points to a description that reaches the probes without it. On pairs the two sets score the
-same ($0.942$ and $0.945$).
+We trained three LoRA narrators that differ only in how often the training text describes each
+shown star: $7$, $10$ and $16$ records per star on average. The last is the narrator used
+throughout the paper. \Cref{fig:ladder} shows the three tasks for each narrator, and
+\Cref{tab:ladder} gives the numbers.
 
-Whether a model memorizes the result of reasoning is a different question, with wider
-implications: modern LLMs have seen data on many of the objects they are asked about. On groups
-the narrator scores higher on the shown stars (found $0.63$ against $0.56$, precision $0.64$
-against $0.57$). In $89\%$ of the shown groups the odd star was also the odd member of a training
-group; in the remaining $128$ the narrator finds an odd star in $45\%$, no more often than on the
-test stars. Having read about the stars thus helps on groups by recalling which star was odd,
-which the test groups exclude.
+\textbf{When it memorizes.} We count a statement as copied when it gives the exact catalog
+temperature. On test stars this happens in under $1\%$ of statements for all three narrators, as
+often as for a probe on the same features. On shown stars it also stays under $1\%$ with $7$ and
+$10$ records per star, and rises to $10\%$ with $16$ (\Cref{fig:ladder}, first panel). The
+narrator copies values only once it has read about a star many times.
 
-How much the narrator copies depends on how often it read about a star. We trained three
-LoRA narrators on training texts with $7$, $10$ and $16$ records per shown star on average; the
-last is the narrator used throughout (\Cref{fig:ladder}). The first two state the exact
-temperature of a shown star no more often than that of a test star (under $1\%$); only the third
-copies ($10\%$). On groups, the shown stars score $0.07$--$0.09$ higher at every size: the
-narrator recalls which star was odd before it copies values. A larger training text also
-describes the other training stars more often, so the test stars improve as well.
+\textbf{Single stars.} Copying raises accuracy only where it occurs. We compare each narrator
+with a linear probe on the same stars, averaged over the seven properties of \Cref{tab:single}.
+With $7$ and $10$ records per star, shown and test stars are within $0.015$ of each other, both
+slightly below the probe. With $16$, the narrator is $0.03$ above the probe on shown stars and
+$0.03$ below it on test stars. The gain is largest on mass ($0.92$ against $0.83$) and radius
+($0.98$ against $0.94$; \Cref{tab:halfhidden}).
 
-\begin{figure}[t]\centering
-  \includegraphics[width=0.85\linewidth]{figs/memorization_ladder.pdf}
-  \caption{\textbf{Copying grows with exposure.} Three LoRA narrators trained on $7$, $10$ and
-  $16$ records per shown star. \emph{Left}: fraction of temperature statements with the exact
-  catalog value, on test and shown stars; dashed, a non-linear probe on the same features.
-  \emph{Right}: groups in which the narrator finds an odd star ($1{,}172$ test, $1{,}200$ shown groups).}
+\textbf{Pairs.} Reading about the stars does not help comparisons: for all three narrators,
+shown and test pairs score within $0.01$ of each other ($0.94$--$0.95$).
+
+\textbf{Groups.} Whether a model memorizes the result of reasoning is a different question, with
+wider implications: modern LLMs have seen data on many of the objects they are asked about.
+Shown groups score higher for all three narrators, by $0.07$ to $0.09$ (found, $p\le4\times10^{-4}$),
+including the two that copy no values. In $89\%$ of the shown groups the odd star was also the
+odd member of a training group. In the other $128$, the score is not higher than on the test groups
+for any narrator ($0.42$, $0.58$ and $0.45$, against $0.47$, $0.55$ and $0.56$; $p\ge0.26$ with $7$
+and $10$ records, and lower with $16$, $p=0.02$). The gain thus comes
+from recalling which star was odd, not from knowing the stars better. The narrator memorizes the
+answer to a reasoning question from fewer readings than it needs to copy a value.
+
+A larger training text also describes the other training stars more often, so the test scores
+change between narrators as well. The comparison that isolates memorization is shown against
+test stars for the same narrator.
+
+\begin{figure*}[t]\centering
+  \includegraphics[width=\linewidth]{figs/memorization_ladder.pdf}
+  \caption{\textbf{When the narrator memorizes, and what it changes.} Three LoRA narrators trained
+  on $7$, $10$ and $16$ records per shown star, scored on test and shown stars. \emph{Copying}:
+  fraction of temperature statements with the exact catalog value; dashed, a non-linear probe on
+  the same features. \emph{Single stars}: narrator $R^2$ (balanced accuracy for classes) minus that
+  of a linear probe on the same stars, mean of the seven properties of \Cref{tab:single}.
+  \emph{Pairs}: fraction of correct comparisons. \emph{Groups}: fraction of groups in which the
+  narrator finds an odd star ($1{,}172$ test, $1{,}200$ shown groups); \emph{odd star new}, the $128$
+  shown groups whose odd star was never odd in a training group. Error bars: one standard error.}
   \label{fig:ladder}
-\end{figure}
+\end{figure*}
+
+\begin{table}[t]\centering\small
+\caption{\textbf{Memorization by exposure}, the numbers of \Cref{fig:ladder}. Each pair of columns
+is one narrator, trained on $7$, $10$ or $16$ records per shown star, scored on test (t) and shown
+(s) stars. Groups: found and precision as in \Cref{tab:group}; \emph{odd star new}, found on the
+$128$ shown groups whose odd star was never odd in a training group.}
+\label{tab:ladder}
+\begin{tabular}{lcccccc}
+\toprule
+records per shown star & \multicolumn{2}{c}{7} & \multicolumn{2}{c}{10} & \multicolumn{2}{c}{16} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & t & s & t & s & t & s \\
+\midrule
+exact temperature (\%) & 0.6 & 0.8 & 0.6 & 0.9 & 0.4 & 9.8 \\
+single stars, narrator $-$ probe & $-0.020$ & $-0.013$ & $-0.019$ & $-0.005$ & $-0.029$ & $+0.029$ \\
+pairs, correct & 0.952 & 0.943 & 0.948 & 0.942 & 0.942 & 0.945 \\
+groups, found & 0.474 & 0.564 & 0.546 & 0.623 & 0.555 & 0.627 \\
+groups, precision & 0.413 & 0.485 & 0.498 & 0.573 & 0.573 & 0.644 \\
+groups, odd star new & -- & 0.422 & -- & 0.578 & -- & 0.445 \\
+\bottomrule
+\end{tabular}
+\end{table}
