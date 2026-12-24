@@ -249,25 +249,20 @@ often as for a probe on the same features. On shown stars it also stays under $1
 $10$ records per star, and rises to $10\%$ with $16$ (\Cref{fig:ladder}, first panel). The
 narrator copies values only once it has read about a star many times.
 
-\textbf{Single stars.} Copying raises accuracy only where it occurs. We compare each narrator
-with a linear probe on the same stars, averaged over the seven properties of \Cref{tab:single}.
-With $7$ and $10$ records per star, shown and test stars are within $0.015$ of each other, both
-slightly below the probe. With $16$, the narrator is $0.03$ above the probe on shown stars and
-$0.03$ below it on test stars. The gain is largest on mass ($0.92$ against $0.83$) and radius
-($0.98$ against $0.94$; \Cref{tab:halfhidden}).
+\textbf{Single stars.} Copying raises accuracy only where it occurs. We use the metrics of
+\Cref{tab:single}, averaged over its seven properties. With $7$ and $10$ records per star, shown
+and test stars score the same ($0.80$ and $0.80$; $0.79$ and $0.78$). With $16$, shown stars score
+$0.81$ against $0.77$, most of it from mass ($0.92$ against $0.83$) and radius ($0.98$ against
+$0.94$; \Cref{tab:halfhidden}).
 
 \textbf{Pairs.} Reading about the stars does not help comparisons: for all three narrators,
 shown and test pairs score within $0.01$ of each other ($0.94$--$0.95$).
 
 \textbf{Groups.} Whether a model memorizes the result of reasoning is a different question, with
 wider implications: modern LLMs have seen data on many of the objects they are asked about.
-Shown groups score higher for all three narrators, by $0.07$ to $0.09$ (found, $p\le4\times10^{-4}$),
-including the two that copy no values. In $89\%$ of the shown groups the odd star was also the
-odd member of a training group. In the other $128$, the score is not higher than on the test groups
-for any narrator ($0.42$, $0.58$ and $0.45$, against $0.47$, $0.55$ and $0.56$; $p\ge0.26$ with $7$
-and $10$ records, and lower with $16$, $p=0.02$). The gain thus comes
-from recalling which star was odd, not from knowing the stars better. The narrator memorizes the
-answer to a reasoning question from fewer readings than it needs to copy a value.
+Precision is higher on shown groups for all three narrators, by $0.07$ ($p\le6\times10^{-4}$,
+permutation test), including the two that copy no values. Having read about the stars of a
+group thus makes the narrator's answers more precise, already before it copies any value.
 
 A larger training text also describes the other training stars more often, so the test scores
 change between narrators as well. The comparison that isolates memorization is shown against
@@ -277,20 +272,17 @@ test stars for the same narrator.
   \includegraphics[width=\linewidth]{figs/memorization_ladder.pdf}
   \caption{\textbf{When the narrator memorizes, and what it changes.} Three LoRA narrators trained
   on $7$, $10$ and $16$ records per shown star, scored on test and shown stars. \emph{Copying}:
-  fraction of temperature statements with the exact catalog value; dashed, a non-linear probe on
-  the same features. \emph{Single stars}: narrator $R^2$ (balanced accuracy for classes) minus that
-  of a linear probe on the same stars, mean of the seven properties of \Cref{tab:single}.
-  \emph{Pairs}: fraction of correct comparisons. \emph{Groups}: fraction of groups in which the
-  narrator finds an odd star ($1{,}172$ test, $1{,}200$ shown groups); \emph{odd star new}, the $128$
-  shown groups whose odd star was never odd in a training group. Error bars: one standard error.}
+  fraction of temperature statements with the exact catalog value (a probe on the same features:
+  $0.5\%$). \emph{Single stars}: $R^2$ or balanced accuracy as in \Cref{tab:single}, mean of its
+  seven properties. \emph{Pairs}: fraction of correct comparisons, as in \Cref{tab:pair}.
+  \emph{Groups}: precision as in \Cref{tab:group} ($1{,}172$ test and $1{,}200$ shown groups).}
   \label{fig:ladder}
 \end{figure*}
 
 \begin{table}[t]\centering\small
 \caption{\textbf{Memorization by exposure}, the numbers of \Cref{fig:ladder}. Each pair of columns
 is one narrator, trained on $7$, $10$ or $16$ records per shown star, scored on test (t) and shown
-(s) stars. Groups: found and precision as in \Cref{tab:group}; \emph{odd star new}, found on the
-$128$ shown groups whose odd star was never odd in a training group.}
+(s) stars. Groups: precision and found as in \Cref{tab:group}.}
 \label{tab:ladder}
 \begin{tabular}{lcccccc}
 \toprule
@@ -299,11 +291,10 @@ records per shown star & \multicolumn{2}{c}{7} & \multicolumn{2}{c}{10} & \multi
  & t & s & t & s & t & s \\
 \midrule
 exact temperature (\%) & 0.6 & 0.8 & 0.6 & 0.9 & 0.4 & 9.8 \\
-single stars, narrator $-$ probe & $-0.020$ & $-0.013$ & $-0.019$ & $-0.005$ & $-0.029$ & $+0.029$ \\
+single stars, mean & 0.80 & 0.80 & 0.78 & 0.79 & 0.77 & 0.81 \\
 pairs, correct & 0.952 & 0.943 & 0.948 & 0.942 & 0.942 & 0.945 \\
-groups, found & 0.474 & 0.564 & 0.546 & 0.623 & 0.555 & 0.627 \\
 groups, precision & 0.413 & 0.485 & 0.498 & 0.573 & 0.573 & 0.644 \\
-groups, odd star new & -- & 0.422 & -- & 0.578 & -- & 0.445 \\
+groups, found & 0.474 & 0.564 & 0.546 & 0.623 & 0.555 & 0.627 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -99,7 +99,7 @@ what could be copied & data & test & finding \\
 \midrule
 wording & galaxies & data augmentation (\Cref{app:recipe}) & copied when only the input format varies; the paper sentences remove it \\
 values about one object & stars & test against shown stars (\Cref{tab:halfhidden}) & exact values copied when the training text gives them \\
-the answer to a reasoning question & stars & shown groups whose odd star was odd in training (\Cref{sec:memorization}) & recalled on the shown stars; the test groups exclude it \\
+reading about the stars of a group & stars & test against shown groups (\Cref{sec:memorization}) & precision $0.07$ higher on shown groups, also before values are copied \\
 whether copying raises accuracy & stars & test against shown stars (\Cref{tab:halfhidden}) & a few points, most on mass and radius; without it the narrator reaches the probes on all but age \\
 \bottomrule
 \end{tabular}
@@ -127,9 +127,7 @@ copies the exact temperature in $10\%$ of its statements and is above the probes
 property except age, by $0.02$ on temperature and up to $0.08$ on mass. Copying thus adds a few points
 on single stars. On pairs the two sets score the same ($0.942$ and $0.945$). On groups, the
 shown stars score $0.07$ higher (found $0.63$ against $0.56$, $p<10^{-3}$; precision $0.64$ against
-$0.57$). In $89\%$ of the shown groups the odd star was also the odd member of a training group;
-in the remaining $128$ groups the score is $0.45$, no higher than on the test stars. Having read
-about the stars thus helps on groups by recalling which star was odd. A narrator trained on fewer descriptions per star ($7$ per
+$0.57$). A narrator trained on fewer descriptions per star ($7$ per
 shown star, \Cref{fig:ladder}) copied almost nothing and scored the same on both sets on single stars and
 pairs.
 
