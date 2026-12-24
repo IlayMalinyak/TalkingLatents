@@ -8,13 +8,12 @@ linear probes on the same features, and a frontier model given the raw observati
 and as an agent that runs code. The language model describes single objects about as well as
 the probes on both datasets. Finding the odd
 member of a group of stars depends on how the model is adapted. Trained with a low-rank adapter
-(LoRA) on a frozen base, it finds the odd star in most groups at every group size, including
-groups whose odd star was never odd in training; fully fine-tuned, on the same data, it
+(LoRA) on a frozen base, it finds the odd star in about half of the groups at every group size,
+in groups of stars it never read about; fully fine-tuned, on the same data, it
 \tba. On galaxies, LoRA also
 judges more reliably whether a galaxy's shape agrees with its star-formation history. A probe
-confirms that the features contain the answer. Because the stellar training text describes most
-test stars, we also trained a narrator without half of them; on those stars it still matches the
-probes on most properties, so recalling training text adds only a few points. The frontier model compares objects less
+confirms that the features contain the answer. No test object appears in the training text; on
+stars it has read about, the model copies values, which adds only a few points. The frontier model compares objects less
 accurately than the language model; in groups it names several stars, fewer of which are odd,
 and it judges the galaxy agreement less accurately. Running code narrows these gaps but does
 not close them. As a preliminary extension, a small model passes catalog labels to the language model as

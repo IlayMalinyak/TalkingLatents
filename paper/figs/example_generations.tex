@@ -1,8 +1,8 @@
 % Example generations on the two reasoning tasks (verbatim narrator outputs, greedy).
 % Galaxy: galaxy_id 601201, narrator trained with LoRA and no tool token
 %   (MultiLLM cache/galaxy_gen_eval/generations/lora_nohead_xmodal_eval.jsonl).
-% Stars: test group population_451_N4 (MultiLLM cache/stellar_gen_eval_full/
-%   generations/lora_nohead_astrosage8b.jsonl).
+% Stars: hidden test group population_140_N4 (MultiLLM cache/stellar_gen_eval_half_hidden/hidden/
+%   generations/half_hidden_v3_lora.jsonl), clean narrator.
 \newcommand{\gOK}{{\color{teal!80!black}\,$\checkmark$}}
 \newcommand{\gNO}{{\color{coral}\,$\times$}}
 \newcommand{\hGood}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{paleteal}{\strut #1}}}
@@ -37,16 +37,16 @@
     \begin{tabular}{@{}clccc@{}}
       star & class & $T_\mathrm{eff}$ [K] & $\log g$ & $R$ [$R_\odot$] \\
       \hline
-      0 & dwarf    & 5778 & 4.39 & 1.05 \\
-      \hBad{1} & \hBad{\textbf{giant}} & \hBad{4662} & \hBad{\textbf{2.45}} & \hBad{\textbf{11.14}} \\
-      2 & subgiant & 5628 & 3.89 & 2.00 \\
-      3 & dwarf    & 5394 & 4.55 & 0.81 \\
+      0 & dwarf    & 4782 & 4.61 & 0.70 \\
+      1 & dwarf    & 5751 & 4.27 & 1.20 \\
+      \hBad{2} & \hBad{\textbf{giant}} & \hBad{4845} & \hBad{\textbf{2.48}} & \hBad{\textbf{11.10}} \\
+      3 & dwarf    & 4770 & 4.62 & 0.69 \\
     \end{tabular}
   \end{tcolorbox}\vspace{-2pt}
   \begin{tcolorbox}[exbox, colframe=teal!80!black, colbacktitle=paleteal,
       title={Narrator (LoRA)\gOK}]
     \raggedright
-    These 4 stars are single stars. \hGood{index 1 is a giant} (logg = 2.45 dex,
-    R = 12.14 Rsun, logL = 1.77 log(Lsun), giant).
+    These 4 stars are single stars. \hGood{index 2 is a giant} (logg = 2.50 dex,
+    R = 11.15 Rsun, logL = 1.82 log(Lsun), giant).
   \end{tcolorbox}
 \end{minipage}

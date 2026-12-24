@@ -28,20 +28,11 @@ anomaly detection and unusual cross modal correlation.
 
 % In~\Cref{sec:results} we compare the template-based method with a second method: an \emph{LLM-based} generation, where the writer produces the population prose from the same catalog facts, and every claim is verified.
 
-\textbf{Objects, facts and descriptions.} The two datasets are split in
-different ways. The galaxy
-set has $137{,}696$ galaxies, split $80/10/10$ into training, validation and
-test galaxies, so the galaxy test set holds out the objects themselves. The stellar set has $190{,}091$ stars and is designed differently:
-for each sample we create many different descriptions, with different physical labels,
-which results in a dataset of $1.93$M unique
-proses. We then split the dataset per-description.
-This matches a common scientific practice of looking for 
-\emph{new information about known samples}. For example, the stars of the \emph{Kepler} field are
-fixed and already catalogued, and the
-questions of interest are new classifications or new comparisons among them, not descriptions of stars
-never observed. However, from a machine learning prespective, this kind of split raises a concern
-that a model would memorize
-the samples themselves. We address those concerns in \Cref{sec:memorization}.
+\textbf{Objects, facts and descriptions.} Both datasets are split by object: no test object
+appears in any training description. The galaxy set has $137{,}696$ galaxies, split $80/10/10$
+into training, validation and test galaxies. The stellar set has $190{,}091$ stars, of which
+$9{,}433$ are test stars. Each training star is described many times, each time with different
+physical labels, which results in $1.67$M training descriptions.
 
 The stellar catalog record holds $13$ physical labels ($T_\mathrm{eff}$, $\log g$,
 $[\mathrm{Fe/H}]$, mass, radius, age, luminosity, distance, parallax, Gaia's

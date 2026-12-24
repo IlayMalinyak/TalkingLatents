@@ -72,14 +72,14 @@ galaxies, compares two objects, and finds the odd member of a group of stars.
 
 \emph{Second}, we show that reasoning over a group depends on how the language model is
 adapted. With full fine-tuning, \tba. With LoRA on a frozen base, the
-same model, trained on the same data, finds it in most groups at every group size. A probe
+same model, trained on the same data, finds it in about half of the groups at every group size. A probe
 shows that the features contain the answer.
 On galaxies, the same contrast appears when the model judges whether a galaxy's shape agrees
 with its star-formation history.
 
-\emph{Third}, we test the result against memorization and against a frontier model. Most test
-stars are described in the stellar training text, so we train a narrator without half of them:
-it describes those stars about as well as the probes, and copying adds only a few points. A
+\emph{Third}, we test the result against memorization and against a frontier model. No test
+object appears in the training text, and we also score the stellar narrator on stars it has read
+about: it copies values, which adds only a few points. A
 frontier model given the raw observations, zero-shot or as an agent that runs code, compares
 objects and judges the galaxy agreement less accurately than the narrator, and in groups of
 stars fewer of the stars it names are odd.

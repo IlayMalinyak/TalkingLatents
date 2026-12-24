@@ -4,39 +4,28 @@
 \paragraph{Training recipes were not tuned.} We compare full fine-tuning and LoRA with
 the settings each happened to be trained with, and did not search hyperparameters for either.
 A different recipe might close the gap for full fine-tuning; our claim is that LoRA performs
-better without such a search, not that full fine-tuning cannot match it. The LoRA narrator
-trained with the full fine-tuning schedule was stopped before it converged, so the part of
-the gain we assign to the optimizer schedule (\Cref{tab:chain}) also includes the effect of
-training length.
+better without such a search, not that full fine-tuning cannot match it.
 
 \paragraph{The tool has catalog labels.} The stellar tool models the aligned features jointly
 with catalog labels and receives those labels at test time, which narrators without the tool
 do not. The comparison with and without the tool is therefore a comparison with and without
 auxiliary data, and we do not separate the two.
 
-\paragraph{Training lengths differ.} The LoRA narrator without the tool and the clean narrator
-were trained for $20$ epochs; the retrained tool narrator for \tba. The LoRA narrator with the full
-fine-tuning schedule was stopped before it converged.
-
-\paragraph{Stellar narrators trained on every test star.} The LoRA narrator of the stellar
-results read descriptions of every test star; only the clean narrator did not. The stellar
-fully fine-tuned and tool narrators are being retrained without the hidden stars (\tba).
+\paragraph{Training lengths differ.} The stellar LoRA narrator was trained for $20$ epochs; the
+fully fine-tuned and tool narrators for \tba.
 
 \paragraph{Probes and narrators are different readouts.} The narrator writes free text and
 states a property only for some objects, so we compare it with the probe on the objects where it
-states it. On stars, $99.2\%$ of test stars appear in some training description, so the
-narrator copies exact values it has read. On stars removed from its training text it is within
-$0.03$ of the linear probe or above it on every property except age, a few points below the
-narrators that read about them; galaxies have no such overlap. In the group task the
+states it. In the group task the
 probe ranks members by distance from the group median, while the narrator names a label, so the
 probe score is a reference, not a ceiling.
 
 \paragraph{Frontier models.} The frontier models received the raw observations without
 training on this data, zero-shot or as an agent that runs code with star identifiers and
-coordinates hidden and no star catalog. The narrators read pre-trained features, and all but the
-clean narrator were trained on descriptions of the test stars. We therefore compare the frontier
-models with the clean narrator on test stars removed from its training text ($728$ stars,
-$728$ pairs and $166$ groups), a smaller set than the full test set.
+coordinates hidden and no star catalog; the narrators read pre-trained features and were trained
+on the task. Running the frontier models is costly, so they are compared on subsets of the test
+stars ($728$ stars, $728$ pairs and $166$ groups) and of the galaxies ($1{,}371$ galaxies,
+$1{,}706$ pairs and $500$ agreement items).
 
 \paragraph{One seed per narrator.} Each narrator was trained once. Our claims rest on large
 paired differences on the same test items and on the same pattern across two datasets. We do
