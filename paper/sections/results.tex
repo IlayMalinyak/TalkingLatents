@@ -138,21 +138,21 @@ $166$ groups of test stars with an odd member, greedy. \emph{prec.}, the fractio
 named (star, property) pairs that are odd, over the answers that name at least one;
 \emph{found}, the fraction of groups in which the text names an odd star with its property;
 \emph{first}, the same for the first star named only. The LoRA narrator names no star in
-$17.5\%$ of the groups, Opus 5.5 in none. Galaxies: fraction of $500$ test galaxies ($250$
-star-forming, $250$ quiescent) with the correct agreement verdict; Opus 5.5 is asked for the
-shape, the star-formation state and the verdict. Bold: the best model in each column (found:
+$17.5\%$ of the groups, Opus 5.5 in none. Galaxies: fraction of correct agreement verdicts on $500$ test galaxies ($250$ star-forming,
+$250$ quiescent), split by the true verdict: $371$ whose shape and star formation agree and
+$129$ whose do not; Opus 5.5 is asked for the shape, the star-formation state and the verdict. Bold: the best model in each column (found:
 a tie). \tba: as in \Cref{tab:single}.}
 \label{tab:group}
 \begin{tabular}{lccccc}
 \toprule
  & \multicolumn{3}{c}{stars, odd star and property} & \multicolumn{2}{c}{galaxies, verdict} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}
-model & prec. & found & first & star-forming & quiescent \\
+model & prec. & found & first & agree & disagree \\
 \midrule
-full fine-tune      & \tba & \tba & \tba & 0.984 & 0.888 \\
-LoRA                & \textbf{0.535} & 0.506 & 0.464 & \textbf{0.988} & \textbf{0.980} \\
-Opus 5.5, zero-shot & 0.339 & \textbf{0.717} & 0.506 & 0.932 & 0.720 \\
-Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.944 & 0.832 \\
+full fine-tune      & \tba & \tba & \tba & 0.943 & 0.915 \\
+LoRA                & \textbf{0.535} & 0.506 & 0.464 & 0.984 & \textbf{0.984} \\
+Opus 5.5, zero-shot & 0.339 & \textbf{0.717} & 0.506 & \textbf{0.987} & 0.364 \\
+Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.981 & 0.620 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -186,9 +186,12 @@ quiescent galaxy still forms stars (\Cref{app:2x2}). A galaxy tool adds nothing,
 since it is computed from the same embeddings the narrator reads (\Cref{tab:2x2}). We also asked Opus 5.5
 directly, on $250$ star-forming and $250$ quiescent test galaxies, with the rule and the sSFR
 limits of the two states in the prompt. It names the star-formation state correctly for $99\%$
-of them, but the shape less often, and its verdict follows its shape: $0.93$ (zero-shot) and
-$0.94$ (agent) on star-forming galaxies and $0.72$ and $0.83$ on quiescent ones, against $0.99$ and $0.98$
-for LoRA on the same galaxies ($p\le0.013$, paired). The rest of this subsection
+of them, but the shape less often, and its verdict follows its shape. On the $371$ galaxies whose
+shape and star formation agree, all models are right in $94$--$99\%$ of cases. On the $129$ that
+disagree, Opus 5.5 finds the disagreement in $36\%$ (zero-shot) and $62\%$ (agent) of cases,
+against $98\%$ for LoRA ($p\le2\times10^{-13}$, paired); it mostly answers that they agree. The
+fully fine-tuned narrator finds $91\%$ of the disagreements ($p=0.02$ against LoRA) and
+wrongly reports disagreement for $6\%$ of the agreeing galaxies ($p=7\times10^{-4}$). The rest of this subsection
 tests how the group score depends on group size and whether the features contain the answer.
 
 \textbf{Group size.} To test whether the number of stars affects the score, we vary only the
