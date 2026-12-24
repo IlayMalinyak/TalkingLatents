@@ -64,10 +64,8 @@ disturbance & 0.65 (0.86/0.83) & \textbf{0.83} (0.86/0.86) & 0.69 (0.85/0.84) & 
 \end{tabular}
 \end{table*}
 
-\textbf{Stars.} No test star appears in the training text, so the narrators cannot copy values
-about them. On the test stars the LoRA narrator is within $0.02$ of the linear probe or above it on every property
-except age. Age is weak for every readout, including the probe ($R^2=0.48$ on these stars), so
-the limit lies in the tokens rather than in the narrator. Opus 5.5, reading the raw observations
+\textbf{Stars.} On the test stars the LoRA narrator is within $0.02$ of the linear or MLP probe or above it on every property
+except age. Opus 5.5, reading the raw observations
 zero-shot, matches or exceeds the linear probe on radius and evolutionary state ($R^2=0.95$;
 balanced accuracy $0.87$), is close to it on surface gravity ($0.92$ against $0.94$), stays below
 it on temperature, mass and age, and is near chance on the metallicity quartile (balanced
