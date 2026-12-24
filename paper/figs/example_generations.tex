@@ -2,7 +2,7 @@
 % Galaxy: galaxy_id 601201, narrator trained with LoRA and no tool token
 %   (MultiLLM cache/galaxy_gen_eval/generations/lora_nohead_xmodal_eval.jsonl).
 % Stars: test group population_451_N4 (MultiLLM cache/stellar_gen_eval_full/
-%   generations/{astrosage8b,flow_astrosage8b_template}.jsonl).
+%   generations/lora_nohead_astrosage8b.jsonl).
 \newcommand{\gOK}{{\color{teal!80!black}\,$\checkmark$}}
 \newcommand{\gNO}{{\color{coral}\,$\times$}}
 \newcommand{\hGood}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{paleteal}{\strut #1}}}
@@ -43,16 +43,10 @@
       3 & dwarf    & 5394 & 4.55 & 0.81 \\
     \end{tabular}
   \end{tcolorbox}\vspace{-2pt}
-  \begin{tcolorbox}[exbox, colframe=coral, colbacktitle=palecoral,
-      title={Narrator, no tool\gNO}]
-    \raggedright
-    These 4 stars form a homogeneous population of field stars.
-    \hBad{No anomalies detected} along the field-star axis.
-  \end{tcolorbox}\vspace{-2pt}
   \begin{tcolorbox}[exbox, colframe=teal!80!black, colbacktitle=paleteal,
-      title={Narrator $+$ tool\gOK}]
+      title={Narrator (LoRA)\gOK}]
     \raggedright
-    Sample N=4: single stars. \hGood{index 1: a giant} [logg = 2.44 dex,
-    R = 11.14 Rsun, logL = 1.72 log(Lsun), giant].
+    These 4 stars are single stars. \hGood{index 1 is a giant} (logg = 2.45 dex,
+    R = 12.14 Rsun, logL = 1.77 log(Lsun), giant).
   \end{tcolorbox}
 \end{minipage}

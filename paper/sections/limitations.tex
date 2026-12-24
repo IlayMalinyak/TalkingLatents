@@ -12,14 +12,15 @@ training length.
 \paragraph{The tool has catalog labels.} The stellar tool models the aligned features jointly
 with catalog labels and receives those labels at test time, which narrators without the tool
 do not. The comparison with and without the tool is therefore a comparison with and without
-auxiliary data. The labels-token narrator is meant to separate the two, but it was trained for
-$20$ epochs against $50$ for the tool narrator, so a small difference between them may reflect
-training length. The tool's gain is concentrated on groups whose odd star was never odd in
-training, where binarity is the odd property in more than half of the groups.
+auxiliary data, and we do not separate the two.
 
-\paragraph{Training lengths differ.} The LoRA narrator without the tool, the text-trained
-narrator and the labels-token narrator were trained for $20$ epochs; the tool narrator for
-$50$. The LoRA narrator with the full fine-tuning schedule was stopped before it converged.
+\paragraph{Training lengths differ.} The LoRA narrator without the tool and the clean narrator
+were trained for $20$ epochs; the retrained tool narrator for \tba. The LoRA narrator with the full
+fine-tuning schedule was stopped before it converged.
+
+\paragraph{Stellar narrators trained on every test star.} The LoRA narrator of the stellar
+results read descriptions of every test star; only the clean narrator did not. The stellar
+fully fine-tuned and tool narrators are being retrained without the hidden stars (\tba).
 
 \paragraph{Probes and narrators are different readouts.} The narrator writes free text and
 states a property only for some objects, so we compare it with the probe on the objects where it
@@ -39,8 +40,7 @@ $728$ pairs and $166$ groups), a smaller set than the full test set.
 
 \paragraph{One seed per narrator.} Each narrator was trained once. Our claims rest on large
 paired differences on the same test items and on the same pattern across two datasets. We do
-not interpret differences of a few points, in particular between the labels-token and tool
-narrators.
+not interpret differences of a few points.
 
 % \paragraph{The corpus is not split-aware.} $99.2\%$ of test-fold stars appear in
 % some training description. The contrast is symmetric across narrators so the paired

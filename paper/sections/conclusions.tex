@@ -3,20 +3,23 @@
 We asked whether a learned scientific representation is a sufficient interface for a language
 model to analyse data, beyond describing it. For description it is: on stars and on galaxies the
 narrator states properties of single objects about as well as a linear probe on the same
-features. For reasoning over a group of stars, the answer depends on adaptation. A fully
-fine-tuned narrator fails to find the odd star, and fails more as the group grows. A narrator
-trained with LoRA on a frozen base, on the same text and features, succeeds in about two thirds
-of groups at every group size, also when the answer never appeared in training, and the same
-comparison favours LoRA on galaxies. A probe shows that the features hold the answer, so the
-failure is in how the fully fine-tuned model reads them. Neither recipe was tuned, so we present
-this as a condition for the approach to work, not as a general ranking of the two methods.
+features. For reasoning over a group of stars, the answer
+depends on adaptation. A narrator trained with LoRA on a frozen base, on the same text and
+features, finds it in most groups at every group size, also when the odd star was never odd in
+training; the fully fine-tuned narrator \tba. On galaxies LoRA judges more reliably whether shape and star-formation history
+agree. A probe shows that the features hold the answer. Neither recipe was tuned, so we present this as a condition for
+the approach to work, not as a general ranking of the two methods.
 
-Against the alternatives, the latent narrator is ahead of models that read the catalog values
-as text without training on the task, and of frontier models that read the raw observations
-zero-shot.
+The stellar narrators copy values they read about test stars in training. A narrator trained
+without half of the test stars describes those stars about as well as the probe, so copying
+adds only a few points, and the narrators keep their order on groups whose odd star was never
+odd in training, so they find the odd star from the input rather than recall it.
+
+A frontier model given the raw observations compares objects less accurately than the
+narrator and judges the galaxy agreement less accurately. In groups of stars it finds an odd
+star more often, because it names several stars per group, but fewer of the stars it names are
+odd. Running code helps it on groups and on quiescent galaxies, and little on single objects
+and pairs.
 
 Some information lies outside the representation. A small model that receives catalog labels
-and returns its output as a latent token helps on groups whose odd star was never odd in
-training ($0.62 \to 0.75$), also without binary stars ($0.78 \to 0.88$), and adds little
-elsewhere. Why the
-frozen base preserves the ability to reason over a group remains open.
+and returns its output as a latent token was tested as a preliminary extension (\tba). Why the frozen base preserves the ability to reason over a group remains open.

@@ -1,0 +1,141 @@
+% !TEX root = ../main.tex
+% =====================================================================
+% NEW CITATIONS NEEDED
+%
+% -- Essential --
+% Tsimpoukelli2021_frozen   Multimodal Few-Shot Learning with Frozen LMs (NeurIPS 2021)
+% Alayrac2022_flamingo      Flamingo (NeurIPS 2022)
+% Li2023_blip2              BLIP-2 (ICML 2023)
+% Liu2023_llava             Visual Instruction Tuning (NeurIPS 2023)
+% Hu2022_lora               LoRA (ICLR 2022)
+% Nalisnick2019_dgm         Do Deep Generative Models Know What They Don't Know? (ICLR 2019)
+% MerrillSabharwal2023      The Parallelism Tradeoff: Limitations of Log-Precision
+%                           Transformers (TACL 2023)
+% Dziri2023_faithfate       Faith and Fate: Limits of Transformers on Compositionality
+%                           (NeurIPS 2023)
+% Gekhman2024               Does Fine-Tuning LLMs on New Knowledge Encourage
+%                           Hallucinations? (EMNLP 2024, pp. 7765-7784)
+% Golkar2023_xval           xVal: A Continuous Numerical Tokenization for Scientific LMs
+%
+% -- Recommended --
+% Zaheer2017_deepsets       Deep Sets (NeurIPS 2017)
+% Kang2024_unfamiliar       Unfamiliar Finetuning Examples Control How LMs Hallucinate
+% Schick2023_toolformer     Toolformer (NeurIPS 2023)
+% Lochner2021_astronomaly   Astronomaly: personalised anomaly detection in astronomy
+%
+% -- Cut first if tight --
+% MerrillSmith2022_saturated  Saturated Transformers are Constant-Depth Threshold
+%                             Circuits (TACL 2022)
+% Lee2019_settransformer      Set Transformer (ICML 2019)
+% Gruver2023_llmtime          LLMs Are Zero-Shot Time Series Forecasters (NeurIPS 2023)
+% Gao2023_pal                 PAL: Program-Aided Language Models (ICML 2023)
+% Zheng2023_judge             Judging LLM-as-a-Judge with MT-Bench (NeurIPS 2023)
+%
+% VERIFY BEFORE SUBMITTING: only Gekhman2024, MerrillSabharwal2023, Dziri2023 and
+% Golkar2023_xval were checked against a source. The rest are from memory.
+% =====================================================================
+
+\section{Introduction}\label{sec:intro}
+The integration of Large Language Models (LLMs) into the scientific workflow marks a
+paradigm shift in how researchers interface with information. While these models have
+demonstrated remarkable proficiency in some scientific tasks, their utility remains
+largely confined to the textual and visual domains. A critical frontier in ``AI for
+Science'' is the transition from processing scientific text to reasoning directly over
+the physical data that defines scientific discovery. Standard LLM
+architectures struggle with numerical reasoning \citep{Rahman2025}, in part because
+subword tokenization does not preserve the magnitude and continuity of numerical values
+\citep{Golkar2023_xval}, creating a gap between natural language and empirical data.
+
+The main motivation of this work is the need to combine physics foundation models and
+LLMs in a scientifically useful manner. Each has distinct advantages, and the potential
+for knowledge alignment between them has far-reaching outcomes. One is interpretability:
+an LLM that operates over both natural language and learned scientific representations
+could serve as a `bridge' between humans and machine learning representations, which are
+usually hard to interpret. A second is scientific discovery: LLMs have broad theoretical knowledge, and combining this general knowledge with specific data can lead to new discoveries. In addition, physics foundation models are trained on
+large and diverse datasets and encapsulate latent information beyond their downstream tasks,
+and that information can support non-trivial population analysis or complex cross-modal
+correlations. Unfolding it, however, requires analysing high-dimensional features
+directly, whereas the common practice of projecting them to a low-dimensional summary
+discards exactly the structure such analyses depend on. Most current uses of LLMs with
+scientific data take the form of textual descriptions, or of agents that delegate the
+analysis to dedicated models and read off their results as text, which is usually called
+\emph{tool use} \citep{Schick2023_toolformer, Gao2023_pal, Hao2023ToolkenGPTAF}. We ask a
+different question: is a learned scientific representation a sufficient interface for an LLM
+to analyse data, beyond describing it? Two reference points bracket the answer. Probes trained
+on the same features show what the representation contains, and frontier models given the raw
+observations show what is reachable without it.
+
+\textbf{Contribution.}
+\emph{First}, we measure what a language model reading learned features can and cannot do. It
+describes single objects about as well as a linear probe on the same features, on stars and on
+galaxies, compares two objects, and finds the odd member of a group of stars.
+
+\emph{Second}, we show that reasoning over a group depends on how the language model is
+adapted. With full fine-tuning, the model describes single objects well but often fails to
+find the odd star, and fails more often as the group grows. With LoRA on a frozen base, the
+same model, trained on the same data, finds it in most groups at every group size. A probe
+shows that the features contain the answer, so the fully fine-tuned model fails to read it.
+On galaxies, the same contrast appears when the model judges whether a galaxy's shape agrees
+with its star-formation history.
+
+\emph{Third}, we test the result against memorization and against a frontier model. Most test
+stars are described in the stellar training text, so we train a narrator without half of them:
+it describes those stars about as well as the probes, and copying adds only a few points. A
+frontier model given the raw observations, zero-shot or as an agent that runs code, compares
+objects and judges the galaxy agreement less accurately than the narrator, and in groups of
+stars fewer of the stars it names are odd.
+
+\emph{Fourth}, we give preliminary evidence that information outside the representation, such as whether a star is a
+known binary, can be passed to the language model by a small separate model as a latent token.
+This helps on groups unlike those seen in training.
+
+\section{Related Work}\label{sec:related_work}
+
+\paragraph{LLMs as scientific assistants.}
+Advances in LLMs have already had a wide-ranging impact on how we do science. LLM agents
+can now review and write scientific papers \citep{Villaescusa-Navarro2025_denario,
+Zhuang2025}, act as a `virtual lab' that suggests and implements novel research ideas
+\citep{swanson_virtual_2025}, or perform equation discovery \citep{Yang2026ThinkLA}.
+However, these agents typically access scientific data indirectly, by writing code to an
+external tool (e.g., ESM, AlphaFold-multimer), an approach formalised in the
+tool-augmentation literature \citep{Schick2023_toolformer, Gao2023_pal}. Recently there
+has been growing interest in predicting physical properties of proteins with LLMs
+\citep{Zhuo2024ProtLLMAI,Dotan2026_betadescribe}. That line is
+close to ours, but asks a different question: property prediction and textual description
+from sequential data, rather than comparative and population analysis over continuous
+data.
+
+\paragraph{Scientific foundation models and scientific LLMs.}
+Foundation models have become popular across scientific fields and show strong
+performance in many domains \citep[e.g.,][]{Leung2024, Parker2025_aion, Smith2024_astropt,
+euclid_2025_multimodal, Bardhan2025, Hayes2025_ESM3, bodnar_2025_aurora,
+abramson_2024_alphafold3}. Notably, these models do not treat natural language as a
+modality, so a clear separation persists between scientific foundation models and LLMs.
+The term scientific-LLM usually refers instead to injecting scientific knowledge into
+existing LLMs \citep[for reviews, see][]{Hu2025_sci_llm, Eger2025_sci_llm}, most often by
+fine-tuning on high-quality text and images to improve reasoning \citep{Xie2023_darwin,
+Bai2025_intern_s1, Cherian2024_llmphy}, object description \citep{Mishra-Sharma2024},
+search \citep{Koblischke2025}, and chat \citep{Zaman2025}. Such models outperform general
+LLMs on domain tasks \citep{haan2025_astrosage}, but remain confined to text and images.
+
+\paragraph{Connecting frozen encoders to frozen language models.}
+The architecture we use is standard outside the sciences: a trained projector maps a
+frozen encoder's outputs into the embedding space of a frozen language model, which is
+adapted with a small number of trainable parameters \citep{Tsimpoukelli2021_frozen,
+Alayrac2022_flamingo, Li2023_blip2, Liu2023_llava}. LoRA \citep{Hu2021_lora} is one such method; compared with full fine-tuning it learns less of a new domain but preserves more of the base model's abilities \citep{Biderman2024_lora}. This recipe is
+well-established for producing descriptions of a single input. Whether it supports
+comparison across several inputs, which is what population-level scientific questions
+require, has received little attention.
+
+\paragraph{Tool use, in text and in latent space.}
+In tool-augmented language models the model decides when to call a tool, writes its
+arguments, and reads the result back as text \citep{Schick2023_toolformer, Gao2023_pal};
+ToolkenGPT makes the call itself a learned token embedding, but the result still returns
+as text \citep{Hao2023ToolkenGPTAF}. Closer to our setting, Prismer feeds the outputs of
+expert vision models to a language model as tokens \citep{Liu2023_prismer}, and PEARL
+trains a vision-language model to predict the effect of a tool in latent space, so that no
+tool is called at inference \citep{Adhikari2026_pearl}. Coca-Cola compresses an agent's tool outputs into latent tokens instead of text \citep{Liu2026_cocacola}, and CoLT has a small model expand latent seed tokens into reasoning steps, which it calls latent tool calls \citep{Zhu2026_colt}. Our tool, as we use the
+term, differs from these: the tool is run, on every input, and its result is returned to the
+language model as latent tokens that the model is trained to read, instead of as text. The
+language model does not decide when to call it; we leave that to future work.
+

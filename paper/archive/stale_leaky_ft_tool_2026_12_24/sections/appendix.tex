@@ -1,0 +1,867 @@
+% !TEX root = ../main.tex
+\section{Appendix}\label{sec:appendix}
+
+\subsection{Is the signal in the features? The ranking probe}\label{app:probe}
+The group task asks which member does not belong. We test whether that is
+answerable from the aligned features alone, without a language model in the
+loop. For each group we rank its members by one quantity and ask where a
+qualifying star lands. Two readouts are compared on exactly the same groups:
+the true catalog value, and a cross-fit ridge regression that predicts the same
+quantity from the aligned feature (5-fold, so no star is scored by a model that
+saw it). If the probe tracks the catalog, the signal survives the alignment.
+
+The test groups are those of \Cref{tab:group}. Two details matter. First, only the three continuous axes can be ranked by a
+scalar; binarity and cluster membership are categorical and are excluded, as are odd stars with a missing value
+($689$ of $2{,}097$ odd stars). Second, the composer designates one intruder but
+leaves the other members unconstrained on that axis, so a group often contains
+several stars carrying the same label. Naming any of them is a true statement about
+the group, so a readout is credited for the best-placed qualifying star rather
+than only the designated one. ``Extreme'' is distance from the group median in
+units of its median absolute deviation, which does not reveal which direction
+the answer lies in.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Ranking the odd member from the features alone}, the $1{,}203$ test groups.
+$n{=}1{,}408$ continuous-axis odd stars in $929$ groups. \emph{rank-1} = a qualifying star
+is the single most extreme member; \emph{top-3} = one is among the three most extreme. The
+probe reads only what the language model reads. The narrator rows use the same odd stars and
+credit a callout of any qualifying star (\Cref{tab:probegroup}).}
+\label{tab:probe}
+\begin{tabular}{lcc}
+\toprule
+readout & rank-1 & top-3 \\
+\midrule
+catalog values (oracle)       & \textbf{0.728} & \textbf{0.970} \\
+probe, shared subspace (64-d) & 0.567 & 0.866 \\
+probe, full feature (1024-d)  & 0.722 & 0.945 \\
+\midrule
+\multicolumn{3}{l}{\emph{rank-1 by axis: catalog, probe; narrators full FT, LoRA, LoRA $+$ tool}}\\
+dwarf / giant ($n=498$)     & \multicolumn{2}{l}{0.896, 0.916; \ 0.291, 0.544, 0.600} \\
+hot / cool ($n=441$)        & \multicolumn{2}{l}{0.776, 0.773; \ 0.413, 0.639, 0.730} \\
+metal rich / poor ($n=469$) & \multicolumn{2}{l}{0.505, 0.467; \ 0.429, 0.802, 0.834} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The probe matches the catalog at rank-1 and keeps $97\%$ of it at top-3. The information for
+this task is therefore in the features. On the $1{,}000$ never-odd groups ($525$ odd stars) the
+result is the same: $0.733$ for the probe against $0.745$ for the catalog values.
+
+The catalog row is not a ceiling on the task. It bounds what a \emph{single ranked quantity}
+can do, and it falls short of $1.0$ because the label is a threshold test
+(``$[\mathrm{Fe/H}] > 0.3$'') while a ranking is a distance test: a star can sit far from the
+group median without crossing the threshold. This is largest for metallicity, where the
+narrators, which state labels rather than distances, score above the probe. The narrators are
+furthest below the probe on dwarfs and giants, which they classify well one star at a time
+(\Cref{tab:single}).
+
+The scores of \Cref{tab:group} already credit any member that qualifies as odd
+(\Cref{app:eval}).
+
+\subsection{Base model}\label{app:basemodel}
+We compared two Llama-8B models: Llama-3.1 and AstroSage \citep{haan2025_astrosage}, a
+Llama-3.1 model fine-tuned on arXiv astrophysics papers, with the same corpus, recipe and seed
+(\Cref{tab:basemodel}). Both describe and compare objects well on both datasets, and the
+differences are split evenly: AstroSage is ahead in four of the eight cells, and no difference
+exceeds $0.05$. We use AstroSage for the rest of the paper.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Base model: Llama-3.1-8B vs.\ AstroSage-8B}, identical
+corpus, recipe and seed; rule-scored, greedy; the better model in bold.
+Metrics: \emph{numeric acc.} = fraction of numbers the text states that are
+within $10\%$ of the catalog value (\Cref{app:eval}); \emph{qualitative acc.} (single) =
+fraction of class words (dwarf/giant, disk/elliptical, \ldots) that match
+the catalog; \emph{relational acc.} (pair) = fraction of comparisons
+(``hotter than'', ``more massive'') that match.
+}
+\label{tab:basemodel}
+\begin{tabular}{llcc}
+\toprule
+ & metric & Llama-3.1-8B & AstroSage-8B \\
+\midrule
+\multicolumn{4}{l}{\emph{galaxies --- one object}}\\
+ & numeric acc.\     & \textbf{0.750} & 0.711 \\
+ & qualitative acc.\ & 0.881 & \textbf{0.896} \\
+\multicolumn{4}{l}{\emph{galaxies --- pair}}\\
+ & numeric acc.\     & 0.410 & \textbf{0.444} \\
+ & relational acc.\  & \textbf{0.795} & 0.771 \\
+\midrule
+\multicolumn{4}{l}{\emph{stars --- one object}}\\
+ & numeric acc.\     & 0.651 & \textbf{0.660} \\
+ & qualitative acc.\ & 0.888 & \textbf{0.891} \\
+\multicolumn{4}{l}{\emph{stars --- pair}}\\
+ & numeric acc.\     & \textbf{0.776} & 0.766 \\
+ & relational acc.\  & \textbf{0.942} & 0.900 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Single stars and pairs, by training}\label{app:regime}
+\begin{table}[h]\centering\small
+\caption{\textbf{Single stars and pairs, by training}, whole test set ($19{,}010$ single
+stars and $9{,}505$ pairs), greedy, scored by the verifier as in \Cref{tab:basemodel}. The
+tool token enters group questions only, so the last two columns are separately trained
+models that read the same inputs here.}
+\label{tab:regime}
+\begin{tabular}{lcccc}
+\toprule
+ & full fine-tune & LoRA, FT schedule & LoRA & LoRA $+$ tool \\
+\midrule
+single star, numeric acc.     & 0.666 & 0.615 & 0.724 & \textbf{0.796} \\
+single star, qualitative acc. & 0.890 & 0.890 & 0.910 & \textbf{0.933} \\
+pair, numeric acc.            & 0.769 & 0.724 & 0.802 & \textbf{0.849} \\
+pair, relational acc.         & 0.939 & 0.947 & 0.953 & \textbf{0.969} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+On single stars and pairs the LoRA narrator with the schedule of the tool narrator is more
+accurate than the fully fine-tuned one, while with the full fine-tuning schedule it is equal on
+class statements and comparisons and lower on stated numbers. The advantage of LoRA over full
+fine-tuning at a matched schedule therefore appears in the group task.
+
+\subsection{Separating the training from the tool}\label{sec:tokenortraining}
+The narrators with and without the tool are separately trained models, and the fully
+fine-tuned narrator differs from the tool narrator in more than the token: the tool narrator
+is trained with LoRA on a frozen base and with a different optimizer schedule. To separate
+these factors we trained two further stellar narrators without a tool
+(\Cref{tab:chain}): one with exactly the recipe of the tool narrator, and one with LoRA but
+the optimizer schedule of the fully fine-tuned narrator (\Cref{app:recipes}). All four
+narrators share the training text, prompt, base model and test items, and each column of
+\Cref{tab:chain} changes one thing from the previous one.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Separating the training from the tool}, stellar group task, greedy, paired.
+\emph{found}, \emph{star} and \emph{property} are as in \Cref{tab:adversarial}; \emph{covered}
+and \emph{contradictions} are judge-scored as in \Cref{tab:corpus}. \emph{Top}: the $1{,}203$
+test groups with an odd member. \emph{Bottom}: the $1{,}000$ groups whose odd member was never
+odd in training.}
+\label{tab:chain}
+\begin{tabular}{lcccc}
+\toprule
+ & full fine-tune & LoRA, FT schedule & LoRA & LoRA $+$ tool \\
+\midrule
+\multicolumn{5}{l}{\emph{test groups ($n=1{,}203$)}}\\
+found          & 0.403 & 0.672 & 0.727 & \textbf{0.771} \\
+star           & 0.536 & 0.804 & 0.815 & \textbf{0.844} \\
+property       & 0.558 & 0.757 & 0.759 & \textbf{0.805} \\
+covered        & 0.569 & 0.638 & \textbf{0.658} & 0.623 \\
+contradictions/group & 1.90 & 2.32 & \textbf{1.55} & 1.57 \\
+\midrule
+\multicolumn{5}{l}{\emph{groups whose odd member was never odd in training ($n=1{,}000$)}}\\
+found          & 0.304 & 0.640 & 0.623 & \textbf{0.739} \\
+star           & 0.358 & 0.706 & 0.664 & \textbf{0.780} \\
+property       & 0.399 & 0.724 & 0.651 & \textbf{0.752} \\
+covered        & 0.560 & 0.586 & 0.627 & \textbf{0.628} \\
+contradictions/group & 1.85 & 2.10 & 1.44 & \textbf{1.35} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{LoRA instead of full fine-tuning.} With the same optimizer schedule, LoRA raises the
+score from $0.40$ to $0.67$ on the test groups ($p<10^{-50}$) and from $0.30$ to $0.64$ on
+the groups whose odd star was never odd in training ($p<10^{-60}$). This run had not
+converged when it was stopped. It finds the odd star more often but makes more contradictions
+than the fully fine-tuned narrator ($2.32$ against $1.90$ per group), so what LoRA brings at
+this schedule is the identification of the odd star, not a more accurate description overall.
+
+\textbf{The optimizer schedule and training length.} Moving to the schedule of the tool
+narrator adds $0.06$ on the test groups ($p<10^{-3}$), nothing on the never-odd groups
+($0.640 \to 0.623$, $p=0.33$), and removes about two thirds of a contradiction per group on
+both sets ($p<10^{-37}$). Since the previous run had not converged, we attribute this step to
+the schedule and the training length together. Neither recipe was tuned, so a better recipe
+for full fine-tuning may exist; LoRA is better without one.
+
+
+\textbf{Breaking the token.} \Cref{tab:ablate} damages the tool narrator's token at test time.
+On the test groups, scrambling the token across the group costs $0.022$ and zeroing it costs
+$0.085$; only zeroing falls below the narrator trained without the tool. On the never-odd
+groups, scrambling costs $0.151$ and zeroing $0.335$, both below that narrator.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Breaking the token at test time}, stellar group task, greedy, found as in
+\Cref{tab:group}.
+\emph{Test}: the $1{,}203$ test groups with an odd member. \emph{Never odd}: the $1{,}000$
+groups of \Cref{tab:group}. The last three rows are one trained model, the tool narrator,
+with its token intact or damaged at generation time.}
+\label{tab:ablate}
+\begin{tabular}{lcc}
+\toprule
+ & test & never odd \\
+\midrule
+LoRA, no tool token & 0.727 & 0.623 \\
+\midrule
+LoRA $+$ tool, token zeroed      & 0.686 & 0.404 \\
+LoRA $+$ tool, token scrambled   & 0.749 & 0.588 \\
+LoRA $+$ tool, token intact      & \textbf{0.771} & \textbf{0.739} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the narrator copies}\label{app:memo}
+\begin{table}[h]\centering\small
+\caption{\textbf{What the narrator copies from its training text.} Each row is a
+separate test with its own control; numbers are not comparable across rows.}
+\label{tab:memo}
+\begin{tabular}{p{0.2\linewidth}p{0.11\linewidth}p{0.27\linewidth}p{0.3\linewidth}}
+\toprule
+what could be copied & data & test & finding \\
+\midrule
+wording & galaxies & data augmentation (\Cref{app:recipe}) & copied when only the input format varies; the paper sentences remove it \\
+values about one object & stars, galaxies & narrator against probes and against the training text (\Cref{app:probevsnarrator}) & exact values copied when the training text gives them \\
+the answer to a reasoning question & stars & never-odd groups (\Cref{tab:adversarial}) & not recalled; LoRA's gain holds, and the tool's is larger \\
+whether copying raises accuracy & stars & half of the test stars removed from training (\Cref{tab:halfhidden}) & a few points, most on mass and radius; without it the narrator reaches the probes on all but age; on groups, a gain from recalled odd members \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Wording.} With a varied input format but no paper sentences, the
+narrator recites its training descriptions: the fraction of novel descriptions
+falls from $0.40$ to $0.18$ on single objects and from $0.42$ to $0.04$ on
+pairs. Adding the paper sentences restores it ($0.39$ and $0.68$). Every
+narrator in this paper uses both (\Cref{app:recipe}).
+
+\textbf{Values about one object.} On galaxies, where no test galaxy is
+described in training, the narrator states about what a non-linear probe on the
+same tokens can read. On stars it states more: it is more accurate than the same
+probe on most numbers (radius error $0.40$ against $0.82\,R_\odot$), and it
+gives the exact temperature (zero Kelvin error) in $35\%$ of its statements, against $0.5\%$
+for the probe. For $99\%$ of these temperature statements, some training text that mentions
+the star (single, pair or group) states its catalog value. When the exact statements are
+removed, the narrator's mean error is at or above the probe's on the same statements
+(temperature $0.151$ against $0.131$, mass $0.253$ against $0.230$, in units of the catalog
+standard deviation); only on radius does it stay below ($0.070$ against $0.094$). Removing
+the exact statements selects the harder ones, so this comparison does not show whether copying
+raises accuracy; the test below does. Exact values also occur when no
+training text states the value ($20$--$30\%$ of mass and radius statements, against $3$--$9\%$
+for the probe); we have not traced their source.
+
+\textbf{The answer to a reasoning question.} \Cref{tab:adversarial} splits the group score of
+\Cref{tab:group} into naming the odd star and naming its property.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Is the answer recalled?} On the test groups and on the never-odd groups
+(\Cref{sec:population}). \emph{found}: the text names an odd star with the property in which it
+differs, as in \Cref{tab:group}; \emph{star}: it names an odd star, with any property;
+\emph{property}: it names a property in which some member is odd, for any star. $\Delta$: the
+tool narrator against the LoRA narrator.}
+\label{tab:adversarial}
+\begin{tabular}{llccccc}
+\toprule
+ & & groups & full fine-tune & LoRA & LoRA $+$ tool & $\Delta$ \\
+\midrule
+\multirow{3}{*}{test groups}
+ & found    & $1{,}203$ & 0.403 & 0.727 & \textbf{0.771} & $+0.044$ \\
+ & star     &           & 0.536 & 0.815 & \textbf{0.844} & $+0.029$ \\
+ & property &           & 0.558 & 0.759 & \textbf{0.805} & $+0.046$ \\
+\midrule
+\multirow{3}{*}{never-odd groups}
+ & found    & $1{,}000$ & 0.304 & 0.623 & \textbf{0.739} & $+0.116$ \\
+ & star     &           & 0.358 & 0.664 & \textbf{0.780} & $+0.116$ \\
+ & property &           & 0.399 & 0.651 & \textbf{0.752} & $+0.101$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Stars removed from training.} The comparison above removes the exact statements,
+which leaves a non-random subset of statements. A direct test removes the text instead: we split
+the test stars at random into two halves, removed every training description that mentions a
+star of one half (the \emph{hidden} stars), kept the other half (the \emph{shown} stars), and
+trained a LoRA narrator, the clean narrator of \Cref{tab:single,tab:pair,tab:group}, on the
+rest. The remaining text describes each shown star $16$ times on average, against $30$ in the
+full training text. Test pairs and groups are built inside each half, so none mixes the two. On
+the hidden stars the narrator cannot copy: it gives the exact temperature in $0.4\%$ of its
+statements, as the probe does (\Cref{tab:halfhidden}). Relative to the probes on the same stars,
+it is within $0.03$ of the linear probe or above it on every property except age, where it states
+a value more often than the probe can support ($0.22$ against $0.43$). On the shown stars it
+copies the exact temperature in $10\%$ of its statements and is above the probes on every
+property except age, by $0.02$ on temperature and up to $0.08$ on mass; the LoRA narrator of
+\Cref{tab:single}, which read every test star $30$ times, copies more ($28\%$) and has larger
+margins on mass, evolutionary state and the metallicity quartile. Copying thus adds a few points
+on single stars. On pairs the two halves score the same ($0.942$ and $0.945$). On groups, the
+shown half scores $0.07$ higher (found $0.63$ against $0.56$, $p<10^{-3}$; precision $0.64$ against
+$0.57$). In $89\%$ of the shown groups the odd star was also the odd member of a training group;
+in the remaining $128$ groups the score is $0.45$, no higher than on the hidden half. Having read
+about the stars thus helps on groups through the recall that the never-odd groups of
+\Cref{tab:adversarial} control for. A narrator trained on fewer descriptions per star ($7$ per
+shown star) copied almost nothing and scored the same on both halves on single stars and
+pairs.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Does copying raise accuracy?} \emph{Hidden}, \emph{shown}: the clean narrator,
+a LoRA narrator trained without the hidden half of the test stars, scored on both halves. \emph{Full}: the LoRA
+narrator of \Cref{tab:single}, which was trained on text about every test star, on all test
+stars. Exact: fraction of temperature statements with the exact catalog value. $R^2$ for numerical
+properties and balanced accuracy for classes, on the stars where the text states the property,
+and in parentheses that of a linear / non-linear probe on the same stars, as in \Cref{tab:single}. Pairs: fraction of correct comparisons. Groups: found and precision as in \Cref{tab:group}
+($1{,}172$ hidden and $1{,}200$ shown groups).}
+\label{tab:halfhidden}
+\begin{tabular}{lccc}
+\toprule
+ & hidden & shown & full \\
+\midrule
+exact temperature, narrator & 0.004 & 0.098 & 0.281 \\
+exact temperature, probe & 0.005 & 0.004 & 0.005 \\
+\midrule
+$T_\mathrm{eff}$ & 0.91 (0.93/0.94) & 0.94 (0.92/0.93) & 0.92 (0.92/0.93) \\
+$\log g$ & 0.95 (0.94/0.96) & 0.96 (0.94/0.96) & 0.97 (0.94/0.96) \\
+mass & 0.83 (0.85/0.85) & 0.92 (0.84/0.84) & 0.94 (0.85/0.85) \\
+radius & 0.94 (0.93/0.95) & 0.98 (0.92/0.94) & 0.96 (0.96/0.96) \\
+age & 0.22 (0.43/0.42) & 0.32 (0.39/0.38) & 0.37 (0.35/0.34) \\
+evolutionary state & 0.85 (0.83/0.83) & 0.89 (0.83/0.83) & 0.93 (0.83/0.83) \\
+metallicity quartile & 0.67 (0.66/0.66) & 0.70 (0.65/0.65) & 0.73 (0.66/0.66) \\
+\midrule
+pairs, comparisons correct & 0.942 & 0.945 & --- \\
+groups, found & 0.555 & 0.627 & --- \\
+groups, precision & 0.573 & 0.644 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Frontier models on the raw observations}\label{app:frontiertab}
+\begin{table}[h]\centering\small
+\caption{\textbf{Frontier models on the raw observations}, paired on the same items. Opus 5.5
+answers zero-shot or as an agent with code (\Cref{app:frontier}). Groups ($n=177$ with an odd
+member): \emph{found} is the fraction of groups in which the text names at least one odd star
+with the property in which it differs; an odd star is a star the group was built around or a
+member that differs from at least $75\%$ of the group in one of the five properties.
+\emph{Precision} is the fraction of named (star, property) pairs that are odd; \emph{first}
+scores only the first star named. Naming stars at random, as many as each model names, finds
+an odd star in $0.14$--$0.17$ of groups for Opus and $0.05$--$0.06$ for the narrators. Single stars
+($n=1{,}463$) and pairs ($n=1{,}585$) are scored by the verifier as in \Cref{tab:basemodel}.}
+\label{tab:frontier}
+\begin{tabular}{lccccc}
+\toprule
+ & Opus 5.5 & Opus 5.5, agent & full fine-tune & LoRA & LoRA $+$ tool \\
+\midrule
+group, found             & 0.734 & 0.734 & 0.429 & 0.746 & \textbf{0.780} \\
+group, precision         & 0.356 & 0.421 & 0.529 & \textbf{0.831} & 0.799 \\
+group, stars named       & 4.95  & 4.07  & 1.04  & 1.33  & 1.47 \\
+group, first             & 0.429 & 0.525 & 0.390 & 0.712 & \textbf{0.718} \\
+\midrule
+single, numeric acc.     & 0.509 & 0.565 & 0.667 & 0.730 & \textbf{0.796} \\
+single, qualitative acc. & 0.820 & 0.828 & 0.892 & 0.916 & \textbf{0.935} \\
+pair, numeric acc.       & 0.654 & 0.677 & 0.768 & 0.801 & \textbf{0.853} \\
+pair, relational acc.    & 0.872 & 0.855 & 0.938 & 0.951 & \textbf{0.969} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{The templater}\label{app:templater}
+Each description samples, independently, which facts to state (a random three to
+six), a style and a framing.
+\begin{itemize}
+\item \textbf{Stars.} Three styles (natural prose, observation log, bullet list)
+  and four framings (plain description, outlier flag, comparison with other
+  stars, comparison with the Sun). With probability one half each, the
+  templater adds a chemistry block (disk population, $\alpha$-abundance) and an
+  activity block (chromospheric activity, variability amplitude). Each fact is
+  then worded by drawing from a bank of alternative phrasings ($917$
+  alternatives at $141$ points in the text). A star is described about five
+  times, each time with different facts and words.
+\item \textbf{Galaxies.} Four styles (technical paper, observation log, teaching
+  text, concise summary), four framings (plain description, comparison with the
+  galaxy population, comparison with the star-forming main sequence, outlier
+  flag) and three lengths. There is one wording per fact and style, so the
+  variety comes from the facts, style, framing and length.
+
+  \emph{Star-formation history.} Each galaxy's SFH is the catalog's $50$-bin
+  star-formation history, normalized to unit total mass. For a window covering
+  the last $X\%$ of the Hubble time ($X = 5, 10, 20, 30, 50$), we compute two
+  statistics: the trend index $i_X$, the difference between the mass formed in
+  the recent and the earlier half of the window, divided by the mass formed in
+  the whole window (positive for a rising SFH); and the recent mass fraction
+  $f_X$, the fraction of the total stellar mass formed within the window. The SFH
+  trend class is the sign of $i_X$ and a catalog-quantile bin of its magnitude.
+  Each description states these quantities for one or two randomly chosen
+  windows and names the window.
+\end{itemize}
+\textbf{Diversity.} Every stellar single and pair description is unique, and
+$99.9\%$ remain unique with all numbers masked. For galaxies, $99.9\%$ of single
+descriptions are unique and $70\%$ remain so with numbers masked.
+
+\textbf{Corpora.} The stellar corpus has $1.93$M records ($1.01$M single,
+$0.69$M pair, $0.23$M population); each population record is a group of $4$ to
+$32$ stars with an odd member on one of six properties. The galaxy corpus has
+$288$k records ($90$k single, $198$k pair). The galaxy agreement task uses a
+separate, deliberately narrow corpus of $45{,}817$ records (three phrasings per
+case, also from training galaxies only) in which galaxies whose morphology and
+star-formation history disagree are oversampled to $33\%$.
+
+\subsection{Templates against LLM-written prose}\label{app:corpus}
+Everything above is trained on prose written by the deterministic templater.
+The obvious alternative is to let a capable LLM write it, which has the potential for better diversity and fluency. To compare the two, we built an LLM-based corpus: the writer (DeepSeek-V4) was given the same
+catalog facts and asked to write the group descriptions, and every claim it made
+was checked against the record before the text was accepted. The training text
+is, in that sense, true. \Cref{tab:corpus} compares the two corpora with
+everything else held fixed: same base model, same prompt, and the same training method, either
+full fine-tuning without the tool or LoRA with the tool. We see that training on the writer's
+fluent prose makes the narrator invent: with full fine-tuning, contradictions per group go from
+$1.9$ to $7.2$, and the typical members are described correctly in $18\%$ of groups instead of
+$57\%$. LoRA and the tool do not prevent this: contradictions go from $1.6$ to $7.3$, and the
+typical members are described correctly in $39\%$ of groups instead of $63\%$. The training text was verified true; the
+model trained on it is not. This is aligned with the finding of \cite{Hegselmann2022TabLLMFC} who showed that template-based serialization outperforms LLM-based serialization for tabular data. The two corpora differ in how much they commit to. Per group description, the
+templater writes a median of $21$ words containing $5$ numbers and names $17\%$
+of the members; it states the population and the member that does not belong,
+and says nothing about the rest. The writer uses $82$ words containing $17$
+numbers and names $83\%$ of the members, giving most of them a full quantitative
+profile. Training on the second teaches the narrator to do the same. On the test groups,
+the fully fine-tuned narrator trained on writer prose writes a median of $78$ words against $17$, states
+$8$ values per group against $1$, and names $72\%$ of the members against
+$26\%$. Most of its extra contradictions ($70\%$) are such numeric claims, and
+most of those concern members \emph{other} than the outlier, whose values the
+template-trained narrator rarely states at all. Per stated value, the two narrators are
+contradicted at a similar rate ($0.52$ vs.\ $0.46$): the writer-trained narrator is
+wrong more often mainly because it says more. Values for the typical members are hard to read
+for both narrators: for either one about $40\%$ of them contradict the record
+(verifier). A narrator trained to state them for every member therefore
+mostly adds errors. This is not the whole story: on the outlier itself, the writer-trained
+narrator's stated values contradict the record far more often ($18\%$ vs.\ $2\%$ of
+values, verifier). Verification of the training text does not help in either
+case, because the problem is not that the text is false; it is that it asserts
+more than the input determines.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Which prose to train on.} AstroSage-8B, same prompt, the same training method
+within each block; greedy, judge-scored, on the test groups with an odd member judged for both
+narrators of a block (paired). \emph{covered}: the text correctly describes the typical (non-odd)
+members; \emph{contradictions/group}: the number of statements the judge marks as contradicting
+the record. Every difference between template and writer prose is significant ($p<10^{-27}$,
+exact McNemar for covered, Wilcoxon for contradictions).}
+\label{tab:corpus}
+\begin{tabular}{llcc}
+\toprule
+narrator & training prose & covered & contradictions/group \\
+\midrule
+full fine-tune, $n=1{,}191$ & template                       & \textbf{0.573} & \textbf{1.88} \\
+                            & writer (DeepSeek-V4), verified & 0.178 & 7.16 \\
+\midrule
+LoRA $+$ tool, $n=1{,}189$  & template                       & \textbf{0.626} & \textbf{1.56} \\
+                            & writer (DeepSeek-V4), verified & 0.390 & 7.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{The galaxy narrators: token or training?}\label{app:2x2}
+The galaxy tool narrator differs from the fully fine-tuned narrator in two ways:
+it reads the tool token, and it is trained with LoRA on a frozen base. To separate
+the two, we trained a third narrator on the \emph{same} text with the \emph{same}
+LoRA settings and no tool token, and we also ran the tool narrator with its token
+scrambled at test time (each galaxy receives the tool token of another test
+galaxy). All four narrators describe the same $10{,}677$ test galaxies, decoded
+greedily, and are scored as in \Cref{sec:galaxyscore}.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Galaxy agreement task, four narrators.} Fraction of test
+galaxies with the correct verdict. $p$-values are exact McNemar tests on the same
+galaxies, against the LoRA narrator with the tool token.}
+\label{tab:2x2}
+\begin{tabular}{lcc}
+\toprule
+ & star-forming ($9{,}609$) & quiescent ($1{,}068$) \\
+\midrule
+full fine-tune, no tool token          & 0.980 ($p{=}5{\times}10^{-6}$) & 0.884 ($p{=}2{\times}10^{-23}$) \\
+LoRA, no tool token                    & \textbf{0.988} ($p{=}0.002$) & 0.974 ($p{=}0.50$) \\
+LoRA $+$ tool token                    & 0.986 & \textbf{0.978} \\
+LoRA $+$ tool token, scrambled         & 0.978 ($p{=}3{\times}10^{-9}$) & 0.972 ($p{=}0.34$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figs/agreement_verdicts.pdf}
+  \caption{\textbf{Galaxy agreement task}, the numbers of \Cref{tab:2x2}. Error
+  bars are $95\%$ intervals.}
+  \label{fig:agreement}
+\end{figure}
+
+Three things follow. First, the LoRA narrator without the tool token is as good
+as the one with it: indistinguishable on quiescent galaxies and slightly better
+on star-forming ones. Second, the fully fine-tuned narrator is clearly worse on
+quiescent galaxies; most of its errors there come from stating that a quiescent
+galaxy still forms stars. Third, scrambling the tool narrator's token costs it a
+little on star-forming galaxies, so the narrator does read the token, but the
+information it carries is already available from the data tokens. On galaxies,
+the improvement over the fully fine-tuned narrator therefore comes from the
+training, not from the tool token. The stellar equivalent is in \Cref{sec:tokenortraining}.
+
+\subsection{Data augmentation}\label{app:recipe}
+\Cref{tab:recipe} tests the two parts of the data augmentation (\Cref{sec:data}) on the galaxy
+data with Llama-3.1-8B. \emph{Novel phrasing} is the fraction of generated
+descriptions that do not copy a training description (\Cref{app:eval}); low
+values mean the narrator recites the templates.
+
+The upper block adds the components one at a time on a $95$k-record subset,
+with everything else fixed. Varying the input format raises accuracy on single
+objects, but the narrator starts reciting its training text: novel phrasing
+falls from $0.40$ to $0.18$ on single objects and from $0.42$ to $0.04$ on pairs,
+and pair accuracy drops. Adding the paper sentences reverses this (novel
+phrasing $0.39$ and $0.68$) and gives the highest accuracy on single objects and on pair comparisons; only numeric accuracy on pairs stays below the baseline ($0.384$ vs.\ $0.416$).
+
+The lower block, on the full $288$k-record corpus, adds the paper sentences
+\emph{without} varying the format. On single objects both accuracies rise (numeric $0.540 \to
+0.647$, qualitative $0.836 \to 0.870$), but copying increases (novel phrasing
+$0.15 \to 0.06$). Pairs do improve. This comparison differs from the upper block in corpus size, learning-rate
+schedule and the share of intervening text taken from papers, so we read it only
+as consistent with the claim that the paper sentences help when the input format
+is varied. We have no one-variable test of the paper sentences without varied formats.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Data augmentation}, galaxies, Llama-3.1-8B, greedy, scored by the
+verifier. \emph{num.}: numeric accuracy; \emph{qual.}/\emph{rel.}: qualitative
+(single) or relational (pair) accuracy; \emph{novel}: novel phrasing. Upper
+block: cosine learning-rate schedule with label smoothing in every row. Lower
+block: the first two rows use a constant learning rate and no label smoothing;
+the last row is the full augmentation used throughout the paper. Blocks are not
+comparable with each other.}
+\label{tab:recipe}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{single object} & \multicolumn{3}{c}{pair} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & num. & qual. & novel & num. & rel. & novel \\
+\midrule
+\multicolumn{7}{l}{\emph{$95$k-record subset}}\\
+baseline                         & 0.500 & 0.828 & 0.404 & \textbf{0.416} & 0.731 & 0.419 \\
+$+$ varied formats               & 0.519 & 0.843 & 0.180 & 0.340 & 0.695 & 0.043 \\
+$+$ varied formats $+$ papers    & \textbf{0.526} & \textbf{0.855} & 0.386 & 0.384 & \textbf{0.750} & \textbf{0.682} \\
+\midrule
+\multicolumn{7}{l}{\emph{full corpus ($288$k records)}}\\
+baseline                         & 0.540 & 0.836 & 0.151 & 0.374 & 0.622 & 0.268 \\
+$+$ papers only                  & 0.647 & 0.870 & 0.060 & \textbf{0.422} & \textbf{0.806} & \textbf{0.631} \\
+full recipe                      & \textbf{0.750} & \textbf{0.881} & \textbf{0.537} & 0.410 & 0.795 & 0.355 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation}\label{app:eval}
+\textbf{Rule-based verifier (single and pair records).} A deterministic program
+extracts every numeric and categorical claim from the generated text and checks
+it against the object's catalog record. No model is involved. It reads values
+written in running text (``a temperature of $5800$\,K'') and in list form
+(``Surface gravity: $4.3$''). A negated statement counts as a claim of the
+opposite (``not Sun-like'' is correct for a star that is not Sun-like), and a
+galaxy's star-formation trend is checked over the time window the text names
+(e.g.\ ``declining over the last $5\%$'').
+\begin{itemize}\itemsep1pt
+\item \emph{Numeric accuracy}: the fraction of stated values within $10\%$ of
+  the catalog value. For quantities given as logarithms ($\log g$, $[\mathrm{Fe/H}]$,
+  $\log M_\star$, $\log \mathrm{sSFR}$) this means $10\%$ in the underlying
+  quantity, i.e.\ within $\log_{10} 1.1 = 0.041$\,dex. The galaxy
+  star-formation trend index is signed and is zero for a flat history, so a
+  relative tolerance is undefined for it; it keeps an absolute tolerance of
+  $0.05$. A value off by more than three times the tolerance counts as a
+  \emph{contradiction}. \Cref{tab:tol} gives the accuracy and the mean absolute
+  error of each quantity separately.
+\item \emph{Qualitative accuracy} (single): the fraction of class words that
+  match the catalog. For stars: evolutionary state (dwarf, subgiant, giant) and
+  group-relative classes (metallicity rank in four classes, hot/cool, fast/slow
+  rotator, young/old, luminous/faint, Sun-like, metal-poor on an absolute scale). For galaxies: morphology class (early/late disk,
+  elliptical, mixed), star-formation state (quiescent, green valley,
+  star-forming, starburst) and mass class.
+\item \emph{Relational accuracy} (pair): the fraction of comparisons that match the
+  catalog. For stars: directional comparatives (hotter, more massive, larger,
+  older, higher $\log g$, more luminous, more metal-rich, and their opposites).
+  For galaxies: same or different morphology, star-formation-history trend,
+  disturbance and density cluster.
+\item \emph{Grounded} $=1-$ the fraction of claims not supported by the record.
+\item \emph{Novel phrasing} measures whether the narrator writes its own
+  sentences or recites training text. For each generated description we find
+  the most similar description in the training corpus (MinHash nearest
+  neighbour over word $5$-grams) and compute the fraction of the generation's
+  $5$-word sequences that appear verbatim in it. A generation \emph{copies} a
+  training description if at least half of its $5$-word sequences do. Novel
+  phrasing is $1-$ the fraction of generations that copy.
+\end{itemize}
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Numbers stated for single objects}, per quantity, by the
+Llama-3.1-8B and AstroSage-8B narrators of \Cref{tab:basemodel} (greedy).
+\emph{acc.}: fraction within $10\%$ (\Cref{app:eval}); \emph{MAE}: mean
+absolute error in the quantity's unit; $n$: number of stated values. Quantities
+stated fewer than $10$ times by both models are omitted.}
+\label{tab:tol}
+\begin{tabular}{llrccrcc}
+\toprule
+ & & \multicolumn{3}{c}{Llama-3.1-8B} & \multicolumn{3}{c}{AstroSage-8B} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+quantity & unit & $n$ & acc. & MAE & $n$ & acc. & MAE \\
+\midrule
+\multicolumn{8}{l}{\emph{stars}}\\
+$T_\mathrm{eff}$ & K           & 331 & 0.99 & 67    & 293 & 1.00 & 67    \\
+$\log g$         & dex         & 355 & 0.59 & 0.072 & 293 & 0.59 & 0.074 \\
+mass             & $M_\odot$   & 342 & 0.85 & 0.050 & 222 & 0.83 & 0.064 \\
+radius           & $R_\odot$   & 155 & 0.57 & 0.34  & 180 & 0.61 & 0.40  \\
+age              & Gyr         & 284 & 0.34 & 1.46  & 178 & 0.31 & 1.50  \\
+parallax         & mas         & 270 & 0.43 & 0.22  & 147 & 0.36 & 0.30  \\
+\midrule
+\multicolumn{8}{l}{\emph{galaxies}}\\
+$\log M_\star$          & dex & 88   & 0.20 & 0.19  & 226  & 0.23 & 0.14  \\
+$\log \mathrm{sSFR}$    & dex & 229  & 0.30 & 0.12  & 195  & 0.27 & 0.14  \\
+redshift                & --- & 739  & 0.85 & 0.066 & 543  & 0.86 & 0.045 \\
+S\'ersic index          & --- & 0    & ---  & ---   & 61   & 0.16 & 1.40  \\
+formation age           & Gyr & 82   & 0.55 & 0.054 & 324  & 0.58 & 0.17  \\
+SFH mean time           & --- & 1692 & 0.89 & 0.012 & 2248 & 0.87 & 0.013 \\
+SFH trend index         & --- & 1726 & 0.70 & 0.048 & 1890 & 0.66 & 0.051 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Scoring the galaxy task.}\label{sec:galaxyscore} We read three statements
+from each galaxy description: the galaxy's shape (disk or spheroid), whether it
+still forms stars, and the verdict, i.e., whether the description calls the two in
+agreement. Each is read with a short list of words. For the verdict, ``mismatch'',
+``disagree'', ``outlier'' or ``unusual'' mark disagreement, and ``concordant'',
+``in accord'', ``concur'' or ``agree'' mark agreement. In the training text these
+words are exact: every description containing a disagreement word belongs to a
+disagreeing galaxy, and every one containing an agreement word to an agreeing
+galaxy (\Cref{app:eval}). We report the fraction of galaxies with the correct
+verdict, separately for star-forming and quiescent galaxies. The split matters
+because $90\%$ of the test galaxies are star-forming, and the error rate is highest
+in the quiescent minority, where most errors call the galaxy star-forming. Whenever a narrator's verdict is right, its stated shape and
+star-formation state are also right in more than $99.9\%$ of cases.
+
+\textbf{Stellar groups.} A group is built around one population property and one or more
+inserted odd stars, labelled on a second property. The other properties of the members are left
+free, so the label of an inserted star is often not what sets it apart (in groups of single
+stars most inserted stars are binaries, whatever their label), and other members can share it.
+We therefore count as odd every inserted star with its label, and every member whose label on
+one of the five properties (evolutionary state, temperature, metallicity, binarity,
+open-cluster membership) differs from that of at least $75\%$ of the classified members. We read
+each ``index $k$ is \ldots'' statement in a description into (star, property) pairs with fixed
+word lists, skipping ranges of indices, which describe subgroups. \emph{Found}, \emph{first},
+\emph{star}, \emph{property} and \emph{precision} are computed from these pairs. Only groups
+with an inserted odd star are scored, and comparisons are paired (exact McNemar). Naming one
+random star with a random property scores $0.04$ on the test groups. We use $75\%$, the more
+lenient of the two thresholds we tried, because it favours the frontier model: with $80\%$ the
+three narrators' scores fall by at most $0.05$, and Opus's first-named score falls from $0.43$ to
+$0.28$ (\Cref{tab:frontier}).
+
+\textbf{The judge.} A judge (Qwen3.5-27B), a text-only model that never sees any token, reads
+each group description against the ground-truth record and is instructed to judge factual
+content only, not style. We use it for two outcomes: whether the population statement describes
+the typical members (\emph{covered}), and the claims that contradict the record
+(\emph{contradictions}; Wilcoxon for paired counts). We do not use it for the odd star: it
+decides whether the text names an odd star and whether it names an odd property separately, so
+it credits a text that names one odd star with the property of another. The judge is given no
+numeric tolerance and is stricter than the verifier: of the numeric contradictions it lists that
+we could parse, $56$--$60\%$ (depending on the narrator) are within the verifier's tolerance. Its
+contradiction counts are therefore an upper bound, and they inflate more for a narrator that
+states more numbers.
+
+\textbf{Galaxy agreement task.} Each description is reduced to three statements,
+read with fixed word lists taken from the nine single-galaxy templates of the
+training text. \emph{Shape}: ``late-type disk'' or ``early-type disk'' (disk),
+``elliptical'' or ``lenticular'' (spheroid); general phrases that state the rule,
+such as ``spheroidal systems'', are ignored. \emph{Star formation}: the first of
+``star-forming'' or ``still forming stars'' (star-forming) and ``quiescent'' or
+``has quenched'' (quiescent); the galaxy's own state always precedes the rule
+clause, as in ``This disk is quiescent --- \ldots{} disks usually remain
+star-forming''. \emph{Verdict}: the words in \Cref{tab:verdictwords}; a
+description containing words from both lists, or from neither, has no verdict.
+\Cref{tab:verdictwords} checks every word against the ground truth of the
+$36{,}654$ single-galaxy training descriptions; the shape and star-formation
+rules are likewise correct on $100\%$ of them. A galaxy's verdict is scored
+correct if it matches the catalog. No narrator left a galaxy without a verdict.
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Verdict words in the galaxy training text.} For each word, the
+number of the $36{,}654$ single-galaxy training descriptions that contain it, and
+the fraction of those that describe a galaxy whose shape and star-formation
+history truly disagree.}
+\label{tab:verdictwords}
+\begin{tabular}{llcc}
+\toprule
+ & word & descriptions & galaxy disagrees \\
+\midrule
+disagreement & mismatch   & $4{,}012$ & $100\%$ \\
+                              & disagree   & $3{,}961$ & $100\%$ \\
+                              & outlier    & $4{,}123$ & $100\%$ \\
+                              & unusual(ly)& $6{,}893$ & $100\%$ \\
+\midrule
+agreement    & concordant & $8{,}177$ & $0\%$ \\
+                              & in accord  & $8{,}054$ & $0\%$ \\
+                              & concur     & $8{,}327$ & $0\%$ \\
+                              & agree      & $8{,}177$ & $0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accuracy per property}\label{app:perprop}
+\Cref{fig:perprop} breaks the single-object accuracy of AstroSage-8B down by
+property, on the whole test set ($19{,}010$ stars, $3{,}000$ galaxies). Most
+class statements are right more than $90\%$ of the time. The exceptions are
+informative. For stars, the metallicity rank is right in $68\%$ of cases, and
+most errors confuse two neighbouring classes (below and above the median);
+subgiants are often called dwarfs ($59\%$ correct, against $98\%$ for dwarfs
+and giants). Among stated numbers, temperature and mass are usually within
+$10\%$, while radius, surface gravity, parallax and age often are not; age is
+off by $1.5$\,Gyr on average. For galaxies, redshift and the mean
+star-formation time are accurate, while stellar mass, specific star-formation
+rate and the S\'ersic index are rarely within $10\%$ (stellar mass is off by
+$0.14$\,dex on average).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{figs/per_property_accuracy.pdf}
+\caption{\textbf{Single-object accuracy per property}, AstroSage-8B, greedy,
+whole test set. Left: fraction of stated numbers within $10\%$ of the catalog
+value (\Cref{app:eval}); right: fraction of class statements that match the
+catalog. Bars are $95\%$ intervals; the dashed line is the pooled accuracy;
+colour marks properties significantly below or above it; numbers at the right
+are how many statements were scored. Properties stated fewer than $30$ times
+are omitted.}
+\label{fig:perprop}
+\end{figure}
+
+\subsection{The stellar group task, by kind of odd star}\label{app:perodd}
+Groups are built by choosing members that share one property and adding an odd
+star that differs on another, but the other members are not checked on that
+second property, so some groups contain more than one star with the odd
+property. \Cref{tab:perodd} gives the score for each kind of odd star on all
+test groups, and on the $595$ groups in which each odd star is the only member with
+its odd property. The tool narrator improves on the fully fine-tuned narrator in every row;
+most of that gain is already present in the LoRA narrator without the tool, and the tool adds
+most on binary stars. On the second set
+the fully fine-tuned narrator again declines with group size ($0.53$, $0.42$ and
+$0.19$ for $4$--$7$, $8$--$15$ and $16$--$32$ stars), while the tool narrator
+does not ($0.76$, $0.80$, $0.80$).
+
+\begin{table}[h]\centering\small
+\caption{\textbf{The stellar group task, by kind of odd star}, greedy; found as in
+\Cref{tab:group}. Rows use the groups whose odd stars all differ on the same property ($775$ of
+$1{,}203$; the last row uses all groups). \emph{Unique}: groups in which each odd star is the
+only member with its odd property. Binarity and open-cluster membership are also given to the
+tool as catalog flags (\Cref{sec:ltu}). All differences between the fully fine-tuned narrator
+and the tool narrator are significant (exact McNemar, $p<10^{-3}$) except giants in the unique
+groups ($p=0.004$, $n=60$).}
+\label{tab:perodd}
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{all groups} & \multicolumn{4}{c}{unique} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+odd star & $n$ & full FT & LoRA & $+$ tool & $n$ & full FT & LoRA & $+$ tool \\
+\midrule
+open-cluster member & 120 & 0.233 & 0.750 & \textbf{0.783} & 117 & 0.231 & 0.744 & \textbf{0.786} \\
+binary              & 140 & 0.279 & 0.536 & \textbf{0.693} &  47 & 0.426 & 0.574 & \textbf{0.745} \\
+metal-rich          & 169 & 0.580 & 0.811 & \textbf{0.822} & 147 & 0.605 & 0.796 & \textbf{0.837} \\
+hot                 & 161 & 0.398 & 0.615 & \textbf{0.696} &  99 & 0.434 & 0.667 & \textbf{0.687} \\
+giant               & 185 & 0.265 & 0.535 & \textbf{0.578} &  60 & 0.317 & 0.567 & \textbf{0.583} \\
+\midrule
+all kinds           & 1{,}203 & 0.403 & 0.727 & \textbf{0.771} & 595 & 0.454 & 0.733 & \textbf{0.773} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Does the narrator say what the tokens contain?}\label{app:probevsnarrator}
+\Cref{tab:single} compares the narrators with a linear probe and a non-linear probe: an MLP with
+one hidden layer of $512$ units. Both probes are trained on the same inputs as the narrator (the
+aligned star tokens; the image and star-formation-history embeddings of a galaxy) on the
+training fold and evaluated on the test fold.
+
+\paragraph{Stars.} On all test stars, the non-linear probe improves on the linear probe by at
+most $0.02$ in $R^2$ and not at all on classes, so the star tokens encode these properties almost linearly.
+The comparison with the narrators therefore does not depend on the probe. The narrator
+states the exact catalog temperature, to the kelvin, in $35\%$ of its statements, against
+$0.5\%$ for the probe. Almost every such value
+appears in a training description of the same star, which exists for $99.2\%$ of test stars
+(\Cref{sec:data}). This copying adds a few points: on stars removed from its training text,
+a LoRA narrator is within $0.03$ of the linear probe or above it on every property except age,
+and on the stars it has read about it is above the probes (\Cref{tab:halfhidden}).
+
+\paragraph{Galaxies.} No test galaxy appears in the training text. The non-linear probe
+improves substantially on the linear one for galaxies (on all test galaxies, e.g.\
+$\log M_\star$, $0.76 \to 0.85$; formation age, $0.88 \to 0.99$). On numerical properties the narrator is within $0.04$ of it,
+and exceeds it for stellar mass. On classes the narrator matches it for morphology and is
+below it for quenching state, SFH trend and disturbance ($0.03$--$0.13$). The
+main gap is coverage rather than accuracy: the narrator states the stellar mass, specific
+star-formation rate, redshift or S\'ersic index for only $2$--$18\%$ of galaxies, although
+both probes recover them well.
+
+\paragraph{Weak in both.} Some properties are hard for both probes, measured on all test objects:
+stellar age ($R^2=0.55$), the metallicity quartile ($0.66$, against $0.25$ by chance) and the galaxy S\'ersic index. For
+these properties the information is largely absent from the tokens, and the narrator's errors
+(\Cref{fig:perprop}) reflect the tokens rather than the narrator.
+
+\subsection{Score by group size on all test groups}\label{app:groupsize}
+\Cref{fig:groupsize_test} repeats \Cref{fig:groupsize} on the $1{,}203$ test groups with an odd
+member. With full fine-tuning, the score falls from $0.54$ with $4$ stars to $0.11$ with $32$
+(Spearman $\rho=-0.26$, $p=10^{-19}$). The LoRA narrator stays between $0.67$ and $0.80$ with no
+significant trend ($\rho=+0.04$, $p=0.2$), and so does the LoRA narrator with the optimizer
+settings of the fully fine-tuned narrator ($0.64$ to $0.77$, $\rho=+0.02$, $p=0.5$).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figs/score_vs_group_size_strict.pdf}
+  \caption{\textbf{Score by number of stars, all test groups.} As \Cref{fig:groupsize}, on the
+  $1{,}203$ test groups with an odd member.}
+  \label{fig:groupsize_test}
+\end{figure}
+
+\subsection{Training recipes of the stellar narrators}\label{app:recipes}
+Full fine-tuning updates all weights of the language model, with a learning rate of
+$5\times10^{-5}$, a cosine schedule with warm-up, and label smoothing of $0.05$. The LoRA
+narrators freeze the base model and train low-rank adapters (rank $16$, $\alpha=32$) on the
+attention query and value projections. The tool narrator and the LoRA narrator without the
+tool use a constant learning rate of $2.83\times10^{-4}$ and no label smoothing. The LoRA
+narrator with the full fine-tuning schedule uses the learning rate, schedule and label
+smoothing of the fully fine-tuned narrator; it was stopped after $20$ epochs of a $50$-epoch
+schedule, at which point its validation loss was still improving. No hyperparameters were
+searched for any of these narrators.
+
+\subsection{Frontier-model inputs}\label{app:frontier}
+Each star is shown as fixed plots of its full Kepler light curve, a $20$-day segment of it,
+one TESS sector, and its LAMOST and APOGEE spectra, together with its photometry as text:
+Kepler $K_p$, KIC Sloan $g$, 2MASS $J$, $H$ and $K$, Gaia $BP-RP$ and RUWE, and the absolute $K$
+magnitude from the Gaia distance. No derived stellar parameter is shown. A group shows these
+panels for every member. The group prompt states that at least one member differs from the
+rest in evolutionary state, temperature, metallicity, binarity or open-cluster membership, and
+asks the model to name every member that stands out and how it differs.
+
+Plots may suit a vision model less than numbers do. We therefore replaced each plot with a
+table of the same observations, binned to a few hundred values per curve or spectrum, and
+reran Claude Opus 5.5 on a subset of the same items (\Cref{tab:frontierinput}). The results do
+not change: the model states about the same fraction of numbers and classes correctly, and
+it finds the odd star in about as few groups. The low score therefore does not come from the
+plot format. This comparison was run before we found that the photometry text had been taken
+from neighbouring catalog rows for about half of the stars; both versions received the same
+photometry, so the comparison stands, but its absolute numbers are lower than in
+\Cref{tab:frontier}, which uses the corrected photometry.
+
+In the agent version, Opus 5.5 runs as Claude Code in an empty working directory that holds
+only the unbinned observations of the item (the same crops as the plots) and the photometry
+text. It can write and run code, view its own plots, install packages and search the web, on
+one A100 GPU, with no limit on time or steps. Star identifiers and coordinates are not given,
+and the prompt forbids looking a star up in any catalog or archive. The agent had network
+access and used it in a minority of items to download public code, trained models and model
+spectra (for example astroNN, The Payne, PHOENIX spectra and MIST isochrones). We checked every
+command it ran: none queried a star catalog. The agent runs a median of three shell commands per
+single star or pair and seven per group.
+
+
+\begin{table}[h]\centering\small
+\caption{\textbf{Plots against tables as input}, Claude Opus 5.5, zero-shot, paired on the
+same items. Single stars are scored by the verifier as in \Cref{tab:frontier}; groups are
+judge-scored, and we report counts because there are only $16$ groups with an odd member.}
+\label{tab:frontierinput}
+\begin{tabular}{lcc}
+\toprule
+ & plots & tables \\
+\midrule
+\multicolumn{3}{l}{\emph{single stars ($n=100$)}}\\
+numeric acc.     & 0.357 & 0.385 \\
+qualitative acc. & 0.580 & 0.590 \\
+\midrule
+\multicolumn{3}{l}{\emph{groups with an odd member ($n=16$)}}\\
+odd star and property named & 3 & 2 \\
+odd star named              & 4 & 2 \\
+contradictions per group    & 3.06 & 3.19 \\
+\bottomrule
+\end{tabular}
+\end{table}
