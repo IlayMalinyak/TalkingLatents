@@ -145,7 +145,7 @@ a tie). \tba: as in \Cref{tab:single}.}
 \label{tab:group}
 \begin{tabular}{lccccc}
 \toprule
- & \multicolumn{3}{c}{stars, odd star and property} & \multicolumn{2}{c}{galaxies, verdict} \\
+ & \multicolumn{3}{c}{stars, odd star and property} & \multicolumn{2}{c}{galaxies, cross modal agreement} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}
 model & prec. & found & first & agree & disagree \\
 \midrule
@@ -159,8 +159,7 @@ Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.981 & 0.620 \\
 
 \textbf{Results.} On the $166$ test groups, the LoRA narrator names an odd star and its
 property in $51\%$ of groups, and $54\%$ of the (star, property) pairs it names are correct; in
-$17.5\%$ of groups it names no star. On all $1{,}172$ test groups it finds an odd star in
-$56\%$. 
+$17.5\%$ of groups it names no star. Opus zero-shot has lower \emph{precision} but higher \emph{found}. Namely, Opus 5.5 zero-shot named more stars but is less accurate than the narrator. Opus 5.5 agent has the same \emph{found} as the zero-shot variant but better precision. However, it is still below the narrator in \emph{precision}. Both Opus variants named an odd star as the first star more than the narrator does.
 
 We give Claude Opus 5.5 each star's raw observations: plots of its Kepler and TESS light
 curves and its LAMOST and APOGEE spectra, and its photometry as text, with no derived stellar
