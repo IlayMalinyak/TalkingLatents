@@ -33,17 +33,16 @@ against the window it names.}
 \multicolumn{5}{l}{\textbf{stars} ($728$ test stars)}\\
 $T_\mathrm{eff}$ & \textbf{0.95} (0.94/0.95) & 0.93 (0.92/0.94) & 0.87 (0.94/0.95) & 0.88 (0.94/0.95) \\
 $\log g$ & 0.94 (0.94/0.95) & 0.94 (0.93/0.94) & 0.92 (0.94/0.95) & \textbf{0.95} (0.94/0.95) \\
-mass & \textbf{0.87} (0.89/0.89) & 0.87 (0.89/0.90) & 0.75 (0.90/0.90) & 0.77 (0.90/0.90) \\
+mass & \textbf{0.87} (0.89/0.89) & \textbf{0.87} (0.89/0.90) & 0.75 (0.90/0.90) & 0.77 (0.90/0.90) \\
 radius & \textbf{0.97} (0.85/0.93) & 0.87 (0.82/0.92) & 0.95 (0.86/0.93) & 0.94 (0.86/0.93) \\
 age & \textbf{0.19} (0.44/0.39) & 0.18 (0.48/0.44) & $-$0.20 (0.59/0.57) & $-$0.35 (0.59/0.57) \\
-evolutionary state & 0.81 (0.82/0.82) & 0.85 (0.82/0.82) & 0.87 (0.82/0.82) & \textbf{0.87} (0.82/0.82) \\
+evolutionary state & 0.81 (0.82/0.82) & 0.85 (0.82/0.82) & \textbf{0.87} (0.82/0.82) & \textbf{0.87} (0.82/0.82) \\
 metallicity quartile & 0.66 (0.65/0.65) & \textbf{0.67} (0.65/0.65) & 0.25 (0.67/0.67) & 0.31 (0.66/0.65) \\
 \midrule
 \multicolumn{5}{l}{\textbf{galaxies} ($1{,}371$ test galaxies)}\\
 $\log M_\star$ & \textbf{0.88} (0.83/0.86) & 0.81 (0.78/0.85) & 0.52 (0.82/0.88) & 0.50 (0.82/0.88) \\
 $\log$ sSFR & 0.97 (0.97/0.99) & \textbf{0.98} (0.97/0.99) & 0.97 (0.95/0.99) & 0.98 (0.95/0.99) \\
 redshift & 0.99 (0.96/0.99) & \textbf{1.00} (0.97/0.99) & 0.63 (0.96/0.99) & 0.65 (0.96/0.99) \\
-formation age & 0.94 (0.84/0.98) & \textbf{0.99} (0.91/0.99) & --- & --- \\
 SFH trend index & \textbf{0.97} (0.92/0.98) & 0.96 (0.92/0.98) & 0.52 (0.86/0.97) & 0.56 (0.86/0.97) \\
 morphology & \textbf{0.79} (0.78/0.78) & 0.78 (0.78/0.78) & 0.36 (0.78/0.78) & 0.36 (0.78/0.78) \\
 quenching state & 0.85 (0.87/0.88) & \textbf{0.86} (0.89/0.89) & 0.52 (0.84/0.87) & 0.54 (0.84/0.87) \\
@@ -59,7 +58,7 @@ states a value for fewer stars ($208$ against $382$) and scores higher ($0.97$ a
 zero-shot is below the narrator on every property except radius and evolutionary state. Opus 5.5 as an agent performs slightly better than zero-shot, but still clearly below the narrator in four out of seven properties, marginally better on two, and clearly better only on radius. We see that the narrator performances are generally very close to the probe performance, while Opus 5.5 deviates more. This might explain, for example, why radius is the only property for which Opus is better: it was able to derive the radius from general physical knowledge, which exceeds the radius information stored in the features.  
 
 \textbf{Galaxies.} On
-all five numerical properties, both narrators match or exceed the linear probe on the same
+all four numerical properties, both narrators match or exceed the linear probe on the same
 galaxies. On classes, both are within $0.03$ of the linear probe for morphology, quenching state
 and SFH trend; on disturbance the LoRA narrator is $0.03$ below it and the fully fine-tuned
 narrator is much worse ($0.65$ against $0.86$). Their main limitation is coverage: both state the
@@ -88,7 +87,7 @@ galaxies. Each cell gives the model's accuracy on the comparisons its text state
 parentheses, the accuracy of a linear / non-linear probe on the same comparisons. Bold: the best
 model in each row. Every column uses the same pairs. Stars: $728$ test pairs. Galaxies: $1{,}706$ test pairs. Opus 5.5 as in
 \Cref{tab:single}. $^\ast$Fewer than $20$ comparisons (LoRA: $6$ age and $4$ metallicity; full
-fine-tune: $14$ metallicity); not bolded.}
+fine-tune: $14$ metallicity).}
 \label{tab:pair}
 \begin{tabular}{lcccc}
 \toprule
@@ -99,8 +98,8 @@ $T_\mathrm{eff}$ & 0.97 (0.98/0.98) & \textbf{0.97} (0.97/0.97) & 0.90 (0.95/0.9
 $\log g$ & 0.90 (0.90/0.91) & \textbf{0.92} (0.90/0.90) & 0.92 (0.88/0.88) & 0.91 (0.88/0.88) \\
 mass & 0.94 (0.92/0.94) & \textbf{0.96} (0.95/0.95) & 0.87 (0.89/0.91) & 0.84 (0.89/0.90) \\
 radius & 0.85 (0.73/0.84) & 0.94 (0.77/0.86) & 0.95 (0.70/0.79) & \textbf{0.96} (0.70/0.79) \\
-age & \textbf{0.66} (0.79/0.79) & 0.67$^\ast$ (1.00/0.83) & 0.54 (0.76/0.75) & 0.59 (0.75/0.76) \\
-{[Fe/H]} & 0.71$^\ast$ (0.79/0.71) & 1.00$^\ast$ (1.00/1.00) & 0.59 (0.86/0.87) & \textbf{0.61} (0.82/0.83) \\
+age & 0.66 (0.79/0.79) & \textbf{0.67}$^\ast$ (1.00/0.83) & 0.54 (0.76/0.75) & 0.59 (0.75/0.76) \\
+{[Fe/H]} & 0.71$^\ast$ (0.79/0.71) & \textbf{1.00}$^\ast$ (1.00/1.00) & 0.59 (0.86/0.87) & 0.61 (0.82/0.83) \\
 \midrule
 \multicolumn{5}{l}{\textbf{galaxies} ($1{,}706$ test pairs)}\\
 morphology & \textbf{0.79} (0.81/0.88) & 0.78 (0.80/0.86) & 0.45 (0.78/0.86) & 0.51 (0.78/0.86) \\
