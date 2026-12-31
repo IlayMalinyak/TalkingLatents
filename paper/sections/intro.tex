@@ -68,25 +68,23 @@ observations show what is reachable without it.
 \textbf{Contribution.}
 \emph{First}, we measure what a language model reading learned features can and cannot do. It
 describes single objects about as well as a linear probe on the same features, on stars and on
-galaxies, compares two objects, and finds the odd member of a group of stars.
+galaxies, compares two objects, and finds the odd member of a group of stars. A frontier model
+given the raw observations, zero-shot or as an agent that runs code, compares objects and judges
+the galaxy agreement less accurately, and in groups of stars fewer of the stars it names are odd.
 
 \emph{Second}, we show that reasoning over a group depends on how the language model is
-adapted. With full fine-tuning, \tba. With LoRA on a frozen base, the
-same model, trained on the same data, finds it in about half of the groups at every group size. A probe
-shows that the features contain the answer.
+adapted. Full fine-tuning of the same model on the same data does worse than LoRA on a
+frozen base: it memorizes more of the stars it was trained on and is worse at the scientific
+reasoning task, finding the odd star less often, and less often still as the groups grow.
 On galaxies, the same contrast appears when the model judges whether a galaxy's shape agrees
 with its star-formation history.
 
-\emph{Third}, we test the result against memorization and against a frontier model. No test
-object appears in the training text, and we also score the stellar narrator on stars it has read
-about: it copies values, which adds only a few points. A
-frontier model given the raw observations, zero-shot or as an agent that runs code, compares
-objects and judges the galaxy agreement less accurately than the narrator, and in groups of
-stars fewer of the stars it names are odd.
-
-\emph{Fourth}, we give preliminary evidence that information outside the representation, such as whether a star is a
-known binary, can be passed to the language model by a small separate model as a latent token.
-Its effect is \tba.
+\emph{Third}, we study memorization in a realistic setting. Astronomers often ask new questions
+about objects that are already described in the literature, which a model may have read. We
+therefore train the stellar narrator on text that describes half of the stars, and ask it new
+questions about both halves. The narrator does memorize, and it changes how it reasons over
+groups: on the stars it has read about, it describes and compares about as well as on the others,
+but finds the odd star more often, even without memorizing their values.
 
 \section{Related Work}\label{sec:related_work}
 
@@ -126,15 +124,4 @@ well-established for producing descriptions of a single input. Whether it suppor
 comparison across several inputs, which is what population-level scientific questions
 require, has received little attention.
 
-\paragraph{Tool use, in text and in latent space.}
-In tool-augmented language models the model decides when to call a tool, writes its
-arguments, and reads the result back as text \citep{Schick2023_toolformer, Gao2023_pal};
-ToolkenGPT makes the call itself a learned token embedding, but the result still returns
-as text \citep{Hao2023ToolkenGPTAF}. Closer to our setting, Prismer feeds the outputs of
-expert vision models to a language model as tokens \citep{Liu2023_prismer}, and PEARL
-trains a vision-language model to predict the effect of a tool in latent space, so that no
-tool is called at inference \citep{Adhikari2026_pearl}. Coca-Cola compresses an agent's tool outputs into latent tokens instead of text \citep{Liu2026_cocacola}, and CoLT has a small model expand latent seed tokens into reasoning steps, which it calls latent tool calls \citep{Zhu2026_colt}. Our tool, as we use the
-term, differs from these: the tool is run, on every input, and its result is returned to the
-language model as latent tokens that the model is trained to read, instead of as text. The
-language model does not decide when to call it; we leave that to future work.
 

@@ -24,20 +24,20 @@ raw observations, with identifiers and coordinates hidden; it could download pub
 and models but queried no catalog (\Cref{app:frontier}). How often
 each model states each property is in \Cref{app:probevsnarrator}. The SFH trend and SFH trend
 index are defined over five time windows (\Cref{app:templater}); each statement is scored
-against the window it names. \tba: the stellar fully fine-tuned narrator is being retrained.}
+against the window it names.}
 \label{tab:single}
 \begin{tabular}{lcccc}
 \toprule
  & full fine-tune & LoRA & Opus 5.5, zero-shot & Opus 5.5, agent \\
 \midrule
 \multicolumn{5}{l}{\textbf{stars} ($728$ test stars)}\\
-$T_\mathrm{eff}$ & \tba & \textbf{0.93} (0.92/0.94) & 0.87 (0.94/0.95) & 0.88 (0.94/0.95) \\
-$\log g$ & \tba & 0.94 (0.93/0.94) & 0.92 (0.94/0.95) & \textbf{0.95} (0.94/0.95) \\
-mass & \tba & \textbf{0.87} (0.89/0.90) & 0.75 (0.90/0.90) & 0.77 (0.90/0.90) \\
-radius & \tba & 0.87 (0.82/0.92) & \textbf{0.95} (0.86/0.93) & 0.94 (0.86/0.93) \\
-age & \tba & \textbf{0.18} (0.48/0.44) & $-$0.20 (0.59/0.57) & $-$0.35 (0.59/0.57) \\
-evolutionary state & \tba & 0.85 (0.82/0.82) & 0.87 (0.82/0.82) & \textbf{0.87} (0.82/0.82) \\
-metallicity quartile & \tba & \textbf{0.67} (0.65/0.65) & 0.25 (0.67/0.67) & 0.31 (0.66/0.65) \\
+$T_\mathrm{eff}$ & \textbf{0.95} (0.94/0.95) & 0.93 (0.92/0.94) & 0.87 (0.94/0.95) & 0.88 (0.94/0.95) \\
+$\log g$ & 0.94 (0.94/0.95) & 0.94 (0.93/0.94) & 0.92 (0.94/0.95) & \textbf{0.95} (0.94/0.95) \\
+mass & \textbf{0.87} (0.89/0.89) & 0.87 (0.89/0.90) & 0.75 (0.90/0.90) & 0.77 (0.90/0.90) \\
+radius & \textbf{0.97} (0.85/0.93) & 0.87 (0.82/0.92) & 0.95 (0.86/0.93) & 0.94 (0.86/0.93) \\
+age & \textbf{0.19} (0.44/0.39) & 0.18 (0.48/0.44) & $-$0.20 (0.59/0.57) & $-$0.35 (0.59/0.57) \\
+evolutionary state & 0.81 (0.82/0.82) & 0.85 (0.82/0.82) & 0.87 (0.82/0.82) & \textbf{0.87} (0.82/0.82) \\
+metallicity quartile & 0.66 (0.65/0.65) & \textbf{0.67} (0.65/0.65) & 0.25 (0.67/0.67) & 0.31 (0.66/0.65) \\
 \midrule
 \multicolumn{5}{l}{\textbf{galaxies} ($1{,}371$ test galaxies)}\\
 $\log M_\star$ & \textbf{0.88} (0.83/0.86) & 0.81 (0.78/0.85) & 0.52 (0.82/0.88) & 0.50 (0.82/0.88) \\
@@ -53,8 +53,9 @@ disturbance & 0.65 (0.86/0.83) & \textbf{0.83} (0.86/0.86) & 0.69 (0.85/0.84) & 
 \end{tabular}
 \end{table*}
 
-\textbf{Stars.} On the test stars the LoRA narrator is within $0.02$ of the probes or above it on every property
-except age. Opus 5.5, reading the raw observations
+\textbf{Stars.} On the test stars both narrators are within $0.02$ of the probes or above them on every
+property except age, and within $0.04$ of each other except on radius, where the fully fine-tuned narrator
+states a value for fewer stars ($208$ against $382$) and scores higher ($0.97$ against $0.87$). Opus 5.5, reading the raw observations
 zero-shot is below the narrator on every property except radius and evolutionary state. Opus 5.5 as an agent performs slightly better than zero-shot, but still clearly below the narrator in four out of seven properties, marginally better on two, and clearly better only on radius. We see that the narrator performances are generally very close to the probe performance, while Opus 5.5 deviates more. This might explain, for example, why radius is the only property for which Opus is better: it was able to derive the radius from general physical knowledge, which exceeds the radius information stored in the features.  
 
 \textbf{Galaxies.} On
@@ -86,20 +87,20 @@ different morphology), and a probe assigns the class from its predicted labels f
 galaxies. Each cell gives the model's accuracy on the comparisons its text states and, in
 parentheses, the accuracy of a linear / non-linear probe on the same comparisons. Bold: the best
 model in each row. Every column uses the same pairs. Stars: $728$ test pairs. Galaxies: $1{,}706$ test pairs. Opus 5.5 as in
-\Cref{tab:single}. $^\ast$The LoRA narrator states only $6$ age and $4$ metallicity comparisons;
-not bolded. \tba: as in \Cref{tab:single}.}
+\Cref{tab:single}. $^\ast$Fewer than $20$ comparisons (LoRA: $6$ age and $4$ metallicity; full
+fine-tune: $14$ metallicity); not bolded.}
 \label{tab:pair}
 \begin{tabular}{lcccc}
 \toprule
  & full fine-tune & LoRA & Opus 5.5, zero-shot & Opus 5.5, agent \\
 \midrule
 \multicolumn{5}{l}{\textbf{stars} ($728$ test pairs)}\\
-$T_\mathrm{eff}$ & \tba & \textbf{0.97} (0.97/0.97) & 0.90 (0.95/0.94) & 0.92 (0.95/0.94) \\
-$\log g$ & \tba & \textbf{0.92} (0.90/0.90) & 0.92 (0.88/0.88) & 0.91 (0.88/0.88) \\
-mass & \tba & \textbf{0.96} (0.95/0.95) & 0.87 (0.89/0.91) & 0.84 (0.89/0.90) \\
-radius & \tba & 0.94 (0.77/0.86) & 0.95 (0.70/0.79) & \textbf{0.96} (0.70/0.79) \\
-age & \tba & 0.67$^\ast$ (1.00/0.83) & 0.54 (0.76/0.75) & \textbf{0.59} (0.75/0.76) \\
-{[Fe/H]} & \tba & 1.00$^\ast$ (1.00/1.00) & 0.59 (0.86/0.87) & \textbf{0.61} (0.82/0.83) \\
+$T_\mathrm{eff}$ & 0.97 (0.98/0.98) & \textbf{0.97} (0.97/0.97) & 0.90 (0.95/0.94) & 0.92 (0.95/0.94) \\
+$\log g$ & 0.90 (0.90/0.91) & \textbf{0.92} (0.90/0.90) & 0.92 (0.88/0.88) & 0.91 (0.88/0.88) \\
+mass & 0.94 (0.92/0.94) & \textbf{0.96} (0.95/0.95) & 0.87 (0.89/0.91) & 0.84 (0.89/0.90) \\
+radius & 0.85 (0.73/0.84) & 0.94 (0.77/0.86) & 0.95 (0.70/0.79) & \textbf{0.96} (0.70/0.79) \\
+age & \textbf{0.66} (0.79/0.79) & 0.67$^\ast$ (1.00/0.83) & 0.54 (0.76/0.75) & 0.59 (0.75/0.76) \\
+{[Fe/H]} & 0.71$^\ast$ (0.79/0.71) & 1.00$^\ast$ (1.00/1.00) & 0.59 (0.86/0.87) & \textbf{0.61} (0.82/0.83) \\
 \midrule
 \multicolumn{5}{l}{\textbf{galaxies} ($1{,}706$ test pairs)}\\
 morphology & \textbf{0.79} (0.81/0.88) & 0.78 (0.80/0.86) & 0.45 (0.78/0.86) & 0.51 (0.78/0.86) \\
@@ -111,7 +112,9 @@ redshift bin & 0.88 (0.94/0.93) & \textbf{0.88} (0.95/0.93) & 0.56 (0.92/0.92) &
 \end{table*}
 
 \textbf{Stars.} On the $728$ test pairs, the LoRA narrator matches or exceeds both probes on temperature,
-surface gravity, mass and radius, but rarely states an age or metallicity comparison. Opus 5.5,
+surface gravity, mass and radius, but rarely states an age or metallicity comparison. The fully fine-tuned narrator is slightly
+below it ($0.918$ against $0.944$ of its comparisons correct; on the $805$ comparisons both state,
+$0.938$ against $0.953$, $p=0.07$), most on radius ($0.85$ against $0.94$). Opus 5.5,
 reading the raw observations zero-shot or as an agent, exceeds both probes on surface gravity
 and radius, is within $0.06$ of them on temperature and mass, and falls well below them on age
 and metallicity. It is below the LoRA narrator on temperature and mass (by $0.05$ to $0.12$)
@@ -138,10 +141,10 @@ $166$ groups of test stars with an odd member, greedy. \emph{prec.}, the fractio
 named (star, property) pairs that are odd, over the answers that name at least one;
 \emph{found}, the fraction of groups in which the text names an odd star with its property;
 \emph{first}, the same for the first star named only. The LoRA narrator names no star in
-$17.5\%$ of the groups, Opus 5.5 in none. Galaxies: fraction of correct agreement verdicts on $500$ test galaxies ($250$ star-forming,
+$17.5\%$ of the groups, the fully fine-tuned narrator in $21.7\%$, Opus 5.5 in none. Galaxies: fraction of correct agreement verdicts on $500$ test galaxies ($250$ star-forming,
 $250$ quiescent), split by the true verdict: $371$ whose shape and star formation agree and
 $129$ whose do not; Opus 5.5 is asked for the shape, the star-formation state and the verdict. Bold: the best model in each column (found:
-a tie). \tba: as in \Cref{tab:single}.}
+a tie).}
 \label{tab:group}
 \begin{tabular}{lccccc}
 \toprule
@@ -149,7 +152,7 @@ a tie). \tba: as in \Cref{tab:single}.}
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}
 model & prec. & found & first & agree & disagree \\
 \midrule
-full fine-tune      & \tba & \tba & \tba & 0.943 & 0.915 \\
+full fine-tune      & 0.231 & 0.253 & 0.229 & 0.943 & 0.915 \\
 LoRA                & \textbf{0.535} & 0.506 & 0.464 & 0.984 & \textbf{0.984} \\
 Opus 5.5, zero-shot & 0.339 & \textbf{0.717} & 0.506 & \textbf{0.987} & 0.364 \\
 Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.981 & 0.620 \\
@@ -159,30 +162,31 @@ Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.981 & 0.620 \\
 
 \textbf{Stars.} On the $166$ test groups, the LoRA narrator names an odd star and its
 property in $51\%$ of groups, and $54\%$ of the (star, property) pairs it names are correct; in
-$17.5\%$ of groups it names no star. Opus zero-shot has lower \emph{precision} but higher \emph{found}. Namely, Opus 5.5 zero-shot named more stars but is less accurate than the narrator. Opus 5.5 agent has the same \emph{found} as the zero-shot variant but better precision. However, it is still below the narrator in \emph{precision}. Both Opus variants named an odd star as the first star more than the narrator does.
+$17.5\%$ of groups it names no star. The fully fine-tuned narrator, trained on the same text to the
+same validation loss, finds an odd star in $25\%$ of the groups, and $23\%$ of the pairs it names are
+correct. The gap holds on all $1{,}172$ test groups (precision $0.29$ against $0.57$, found $0.32$
+against $0.56$, $p<10^{-4}$). Opus zero-shot has lower \emph{precision} but higher \emph{found}. Namely, Opus 5.5 zero-shot named more stars but is less accurate than the narrator. Opus 5.5 agent has the same \emph{found} as the zero-shot variant but better precision. However, it is still below the narrator in \emph{precision}. Both Opus variants named an odd star as the first star more than the narrator does.
 
 
 \textbf{Galaxy.} On galaxies whose shape and star formation agree, all models give the correct verdict in $94$--$99\%$ of cases. The difference is in the galaxies that disagree. The LoRA narrator finds $98\%$ of them and the fully fine-tuned narrator $91\%$. Opus 5.5 zero-shot finds only $36\%$: it mostly answers that the two agree. Opus 5.5 states the star-formation state correctly for $99\%$ of the galaxies but the shape less often, and its verdict follows the shape it states. The agent finds more disagreements than the zero-shot variant ($62\%$), but is still well below both narrators.
 
-% The rest of this subsection
-% tests how the group score depends on group size and whether the features contain the answer.
+\textbf{Group size.} We vary only the number of stars in a group, keeping the question fixed
+(\Cref{fig:groupsize}). The fully fine-tuned narrator is the only model that gets worse as groups
+grow: its precision falls from $0.32$ in groups of $4$--$6$ stars to $0.14$ in groups of $16$--$32$
+(on all $1{,}172$ test groups, from $0.46$ at $4$ stars to $0.17$ at $32$; Spearman $\rho=-0.23$,
+$p=2\times10^{-12}$). The LoRA narrator stays level ($0.56$, $0.55$, $0.48$; on all test groups
+$\rho=0.00$, $p=0.93$). Opus 5.5 improves with group size: the agent's precision rises from $0.31$
+to $0.53$, and the first star either variant names is odd more often (zero-shot $0.41$ to $0.63$,
+agent $0.42$ to $0.71$). Since every star adds the same number of tokens, a larger group is also a
+longer input, and our data cannot separate the two.
 
-% \textbf{Group size.} To test whether the number of stars affects the score, we vary only the
-% number of stars, keeping the question fixed, on all $1{,}172$ test groups (\Cref{fig:groupsize}).
-% The LoRA narrator stays between $0.48$ and $0.64$ and does not decline (Spearman $\rho=+0.04$,
-% $p=0.15$). The fully fine-tuned narrator is \tba. Since every star adds the same number of
-% tokens, a larger group is also a longer input, and our data cannot separate the two.
-
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=0.6\linewidth]{figs/score_vs_group_size_strict_hidden.pdf}
-%   \caption{
-%   Score of \Cref{tab:group} (found: the narrator names an odd star and its property)
-%   as a function of the number of stars in the group, on the $1{,}172$ test groups. Error bars
-%   are $95\%$ intervals. Dashed line: $1/N$, the chance of picking a given star at random. The
-%   fully fine-tuned narrator is \tba.}
-%   \label{fig:groupsize}
-% \end{figure}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figs/group_size_all_models.pdf}
+  \caption{Precision and first-star score of \Cref{tab:group} by number of stars in the group,
+  on the $166$ test groups ($78$, $37$ and $51$ per bin). Error bars: one standard error.}
+  \label{fig:groupsize}
+\end{figure}
 
 % \textbf{The features contain the answer.} To test whether the failure lies in the tokens or in
 % the readout, we rank the members of each group with a linear probe on the same features

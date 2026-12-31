@@ -24,7 +24,7 @@ the answer lies in.
 groups; $n{=}1{,}340$ continuous-axis odd stars in $906$ groups. \emph{rank-1} = a qualifying star
 is the single most extreme member; \emph{top-3} = one is among the three most extreme. The
 probe reads only what the language model reads. The narrator rows use the same odd stars and
-credit a callout of any qualifying star (\Cref{tab:probegroup}).}
+credit a callout of any qualifying star.}
 \label{tab:probe}
 \begin{tabular}{lcc}
 \toprule
@@ -35,9 +35,9 @@ probe, shared subspace (64-d) & 0.543 & 0.854 \\
 probe, full feature (1024-d)  & 0.675 & 0.942 \\
 \midrule
 \multicolumn{3}{l}{\emph{rank-1 by axis: catalog, probe; narrators full fine-tune, LoRA}}\\
-dwarf / giant ($n=479$)     & \multicolumn{2}{l}{0.854, 0.877; \ \tba, 0.409} \\
-hot / cool ($n=459$)        & \multicolumn{2}{l}{0.712, 0.680; \ \tba, 0.547} \\
-metal rich / poor ($n=402$) & \multicolumn{2}{l}{0.535, 0.430; \ \tba, 0.607} \\
+dwarf / giant ($n=479$)     & \multicolumn{2}{l}{0.854, 0.877; \ 0.273, 0.409} \\
+hot / cool ($n=459$)        & \multicolumn{2}{l}{0.712, 0.680; \ 0.373, 0.547} \\
+metal rich / poor ($n=402$) & \multicolumn{2}{l}{0.535, 0.430; \ 0.303, 0.607} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -201,50 +201,6 @@ $288$k records ($90$k single, $198$k pair). The galaxy agreement task uses a
 separate, deliberately narrow corpus of $45{,}817$ records (three phrasings per
 case, also from training galaxies only) in which galaxies whose morphology and
 star-formation history disagree are oversampled to $33\%$.
-
-\subsection{The galaxy narrators: token or training?}\label{app:2x2}
-The galaxy tool narrator differs from the fully fine-tuned narrator in two ways:
-it reads the tool token, and it is trained with LoRA on a frozen base. To separate
-the two, we trained a third narrator on the \emph{same} text with the \emph{same}
-LoRA settings and no tool token, and we also ran the tool narrator with its token
-scrambled at test time (each galaxy receives the tool token of another test
-galaxy). All four narrators describe the same $10{,}677$ test galaxies, decoded
-greedily, and are scored as in \Cref{sec:galaxyscore}.
-
-\begin{table}[h]\centering\small
-\caption{\textbf{Galaxy agreement task, four narrators.} Fraction of test
-galaxies with the correct verdict. $p$-values are exact McNemar tests on the same
-galaxies, against the LoRA narrator with the tool token.}
-\label{tab:2x2}
-\begin{tabular}{lcc}
-\toprule
- & star-forming ($9{,}609$) & quiescent ($1{,}068$) \\
-\midrule
-full fine-tune, no tool token          & 0.980 ($p{=}5{\times}10^{-6}$) & 0.884 ($p{=}2{\times}10^{-23}$) \\
-LoRA, no tool token                    & \textbf{0.988} ($p{=}0.002$) & 0.974 ($p{=}0.50$) \\
-LoRA $+$ tool token                    & 0.986 & \textbf{0.978} \\
-LoRA $+$ tool token, scrambled         & 0.978 ($p{=}3{\times}10^{-9}$) & 0.972 ($p{=}0.34$) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.8\linewidth]{figs/agreement_verdicts.pdf}
-  \caption{\textbf{Galaxy agreement task}, the numbers of \Cref{tab:2x2}. Error
-  bars are $95\%$ intervals.}
-  \label{fig:agreement}
-\end{figure}
-
-Three things follow. First, the LoRA narrator without the tool token is as good
-as the one with it: indistinguishable on quiescent galaxies and slightly better
-on star-forming ones. Second, the fully fine-tuned narrator is clearly worse on
-quiescent galaxies; most of its errors there come from stating that a quiescent
-galaxy still forms stars. Third, scrambling the tool narrator's token costs it a
-little on star-forming galaxies, so the narrator does read the token, but the
-information it carries is already available from the data tokens. On galaxies,
-the improvement over the fully fine-tuned narrator therefore comes from the
-training, not from the tool token.
 
 \subsection{Data augmentation}\label{app:recipe}
 \Cref{tab:recipe} tests the two parts of the data augmentation (\Cref{sec:data}) on the galaxy
@@ -440,26 +396,6 @@ agreement    & concordant & $8{,}177$ & $0\%$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Accuracy per property}\label{app:perprop}
-\Cref{fig:perprop} breaks the single-object accuracy of the fully fine-tuned narrator down
-by property; the stellar part, on the test stars, is \tba. For galaxies ($3{,}000$), redshift and the mean
-star-formation time are accurate, while stellar mass, specific star-formation
-rate and the S\'ersic index are rarely within $10\%$ (stellar mass is off by
-$0.14$\,dex on average).
-
-\begin{figure}[h]\centering
-\fbox{\parbox{0.9\textwidth}{\centering\vspace{2em}\tba: per-property accuracy of the retrained
-fully fine-tuned narrator.\vspace{2em}}}
-\caption{\textbf{Single-object accuracy per property}, fully fine-tuned narrator, greedy,
-test stars and galaxies. Left: fraction of stated numbers within $10\%$ of the catalog
-value (\Cref{app:eval}); right: fraction of class statements that match the
-catalog. Bars are $95\%$ intervals; the dashed line is the pooled accuracy;
-colour marks properties significantly below or above it; numbers at the right
-are how many statements were scored. Properties stated fewer than $30$ times
-are omitted.}
-\label{fig:perprop}
-\end{figure}
-
 \subsection{Does the narrator say what the tokens contain?}\label{app:probevsnarrator}
 \Cref{tab:single} compares the narrators with a linear probe and a non-linear probe: an MLP with
 one hidden layer of $512$ units. Both probes are trained on the same inputs as the narrator (the
@@ -484,14 +420,14 @@ both probes recover them well.
 \paragraph{Weak in both.} Some properties are hard for both probes:
 stellar age ($R^2\approx0.45$ on the test stars), the metallicity quartile ($0.65$, against $0.25$ by chance) and the galaxy S\'ersic index. For
 these properties the information is largely absent from the tokens, and the narrator's errors
-(\Cref{fig:perprop}) reflect the tokens rather than the narrator.
+reflect the tokens rather than the narrator.
 
 \subsection{Training recipes of the stellar narrators}\label{app:recipes}
 Full fine-tuning updates all weights of the language model, with a learning rate of
 $5\times10^{-5}$, a cosine schedule with warm-up, and label smoothing of $0.05$. The LoRA
 narrators freeze the base model and train low-rank adapters (rank $16$, $\alpha=32$) on the
-attention query and value projections. The tool narrator and the LoRA narrator without the
-tool use a constant learning rate of $2.83\times10^{-4}$ and no label smoothing. No hyperparameters were
+attention query and value projections. The LoRA
+narrator uses a constant learning rate of $2.83\times10^{-4}$ and no label smoothing. No hyperparameters were
 searched for any of these narrators.
 
 \subsection{Frontier-model inputs}\label{app:frontier}
