@@ -9,18 +9,15 @@ our training text from catalog facts. Generated text is scored by the
 by the \emph{judge} (Qwen3.5-27B), an LLM that reads each description against
 the ground truth.
 
-We test two different astrophysical datasets, representing different domains and physical properties. The first dataset is a \emph{stellar} multimodal dataset comprising 190,091 stars, observed by $5$ different modalities coming from different telescopes - \emph{Kepler}\citep{kepler:mission}, TESS\citep{tess:mission}, LAMOST\citep{lamost:survey}, APOGEE\citep{apogee:mission}, and Gaia\citep{gaia:mission}. Each modality is processed through a specific encoder, and the modalities are aligned with a model that factorizes the latent space into shared and specific subspaces. The result is one shared feature and $5$ per-modality features, each projected to the token embedding space of the LLM as its own small group of tokens. The second dataset is galaxies from the COSMOS-Web survey \citep{Casey2023_cosmos-web}, including two modalities: images and star-formation history (SFH). Similar to the stellar dataset, we use a pretrained model that aligns the two modalities (here using CLIP \cite{Radford2021_CLIP}) and project the frozen features into the LLM's token embedding. Notably, the two datasets are different in many aspects: number and type of modalities, pretrained models, scientific questions, and what their test sets hold out (below). Using the two datasets in the same pipeline highlights general vs data-specific conclusions.\\  
+We test two different astrophysical datasets, representing different domains and physical properties. The first dataset is a \emph{stellar} multimodal dataset comprising 190,091 stars, observed by $5$ different modalities coming from different telescopes - \emph{Kepler}\citep{kepler:mission}, TESS\citep{tess:mission}, LAMOST\citep{lamost:survey}, APOGEE\citep{apogee:mission}, and Gaia\citep{gaia:mission}. Each modality is processed through a specific encoder, and the modalities are aligned with a model that factorizes the latent space into shared and specific subspaces. The result is one shared feature and $5$ per-modality features, each projected to the token embedding space of the LLM as its own small group of tokens. The second dataset is galaxies from the COSMOS-Web survey \citep{Casey2023_cosmos-web}, including two modalities: images and star-formation history (SFH). Similar to the stellar dataset, we use a pretrained model that aligns the two modalities (here using CLIP \cite{Radford2021_CLIP}) and project the frozen features into the LLM's token embedding. Notably, the two datasets are different in many aspects: number and type of modalities, alignment method, pretrained models, and scientific questions. Using the two datasets in the same pipeline is intentional and aims to highlight general astrophysical conclusions.\\  
 \textbf{training prose}. One of the challenges in this pipeline is creating the training dataset. This should include ground-truth prose per object. Contrary to other fields, in astrophysics data is usually stored only in numerical catalogs, so one needs to create the prose from scratch. Our main method is a \emph{template-based} method: a deterministic program that picks a subset of facts from the catalog, chooses a phrasing from a bank of templates, and
 writes prose. Every sentence is checked against the record by the verifier before it enters the corpus. The
 check is per-fact: it guarantees that the facts a description states are true of the object.
 Both datasets share two types of prose: description of a single object (single), and comparison between pairs (pair).
-We also test deeper reasoning capabilities with two additional tasks, and this is where the datasets diverge.
-In the stellar dataset, we use population prose: a group of $N$ objects with a description of the typical members, and a callout
-of the ones that do not belong and on which property. In the galaxy dataset, the task is to judge whether a galaxy's shape agrees with
-its star-formation history, a relation between its two modalities. Those additional tasks represents real scientific tasks:
-anomaly detection and unusual cross modal correlation. 
-
-% In~\Cref{sec:results} we compare the template-based method with a second method: an \emph{LLM-based} generation, where the writer produces the population prose from the same catalog facts, and every claim is verified.
+In the stellar dataset, we also use population prose for the reasoning task: a group of $N$ objects with a description of the typical members, and a callout
+of the ones that do not belong and on which property. In the galaxy dataset, the reasoning task is to judge whether a galaxy's shape agrees with
+its star-formation history, as mentioned in the narrator description. Those additional tasks represent real scientific tasks:
+anomaly detection and unusual cross-modal correlation. 
 
 \textbf{Objects, facts and descriptions.} Both datasets are split by object: no test object
 appears in any training description. The galaxy set has $137{,}696$ galaxies, split $80/10/10$
@@ -45,13 +42,9 @@ Stars and galaxies are described by the same kind of templater. For each
 description it independently samples which facts to state (three to six), a
 writing style and a framing (a plain description, an outlier flag, or a
 comparison with a reference population), so every object is described several
-times, each time differently (\Cref{fig:example}). The two domains differ in
-where the remaining variety comes from: stellar descriptions draw each fact's
-wording from a bank of $917$ alternative phrasings and may add chemistry and
-activity blocks, while galaxy descriptions use one wording per fact and style
-and vary in length instead. The resulting text is diverse: with all numbers
-masked, $99.9\%$ of stellar descriptions and $70\%$ of single-galaxy
-descriptions are still unique. The stellar corpus has $1.93$M records ($1.01$M
+times, each time differently (\Cref{fig:example}). There are still some differences between the datasets: stellar descriptions draw each fact's
+wording from a bank of $917$ alternative phrasings and may add chemistry and activity blocks, while galaxy descriptions use one wording per fact and style and vary in length instead. The resulting text is diverse: with all numbers masked, $99.9\%$ of stellar descriptions and $70\%$ of single-galaxy
+descriptions are unique. The stellar corpus has $1.93$M records ($1.01$M
 single, $0.69$M pair, $0.23$M population, where a population is a group of $4$
 to $32$ stars with one odd member); the galaxy corpus has $288$k ($90$k single,
 $198$k pair), plus a separate $46$k-record corpus for the cross modal correlation task.
