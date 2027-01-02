@@ -71,29 +71,22 @@ on the same features show what the representation contains, and frontier models 
 observations show what is reachable without it.
 
 \textbf{Contribution.}
-\emph{First}, we measure what a language model that reads learned features can and cannot do. We show that it
-describes single objects about as well as linear and non-linear probes on the same features for
-most properties, on stars and on galaxies; compares two stars as accurately as the probes; finds
-the odd member of a group of stars; and detects when a galaxy's morphology and star-formation
-history disagree. A frontier model given the raw observations, zero-shot or as an agent with
-code execution and web access, is less accurate on most single-object properties and comparisons, far worse at
-detecting cross-modal disagreement in galaxies, and less precise at naming the odd star,
-although it names more odd stars in total and the gap closes in the largest groups.
+\emph{First}, we measure what a language model that reads learned features can and cannot do. It
+describes and compares stars about as well as probes on the same features, finds the odd member of
+a group of stars, and detects when a galaxy's shape and star-formation history disagree. A
+frontier model given the raw observations, zero-shot or as an agent with code execution and web
+access, is less accurate on most of these tasks.
 
-\emph{Second}, we show that fine-tuning the LLM with fewer parameters works better: full fine-tuning of
-the same model on the same data does worse than LoRA. It memorizes more of the stars it was
-trained on and is worse at the scientific reasoning task, finding the odd star less often, and
-less often as the group grows. On galaxies, the same contrast appears when the model judges
-whether a galaxy's shape agrees with its star-formation history. LoRA is known to learn less,
-forget less and memorize less than full fine-tuning on text \citep{Biderman2024_lora,
-Wang2025_leaner}; we find the same for reasoning over continuous scientific features.
+\emph{Second}, we show that full fine-tuning does worse than LoRA on the same data. It memorizes
+more, finds the odd star less often, and less often as the group grows, and it is less reliable on
+the galaxy task. This extends what is known for text \citep{Biderman2024_lora, Wang2025_leaner}
+to reasoning over scientific features.
 
-\emph{Third}, we study memorization in a realistic setting. Astronomers often ask new questions
-about objects that are already described in the literature, which a model may have read. We
-therefore hold out part of the stellar catalog, keep the training text for a random half of it
-and remove all text about the other half, and ask new questions about both halves. This provides a clean comparison between stars the model has seen and those it has not seen during training. The narrator does memorize, and it changes how it reasons over
-groups: on the stars it has read about, it describes and compares almost as well as on stars it has not seen,
-but it finds the odd star more often, even without memorizing their values.
+\emph{Third}, we test memorization in a realistic setting: new questions about stars the model has
+already read about, as astronomers ask about objects described in the literature. We remove all
+training text about a random half of the held-out stars and keep it for the other half. The model
+memorizes stars it has read about many times, but this barely changes how it describes and
+compares them; among them it finds the odd star more often, even before it copies their values.
 
 \section{Related Work}\label{sec:related_work}
 
