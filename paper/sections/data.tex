@@ -1,29 +1,33 @@
 % !TEX root = ../main.tex
 \section{Data and Model}
 \label{sec:data}
-\textbf{Terminology.} We use four names throughout. The \emph{narrator} is
+\textbf{Terminology.} We use three names throughout. The \emph{narrator} is
 the 8B language model (AstroSage-8B; \cite{haan2025_astrosage}) we train: it reads an object's data tokens and answers questions
 about the object. The \emph{templater} is the deterministic program that writes
 our training text from catalog facts. Generated text is scored by the
-\emph{verifier}, a program that checks every stated fact against the catalog, and
-a \emph{judge} (Qwen3.5-27B), an LLM that reads each description against
-the ground truth.
+\emph{verifier}, a program that checks every stated fact against the catalog.
 
 We test two different astrophysical datasets, representing different domains and physical properties. The first dataset is a \emph{stellar} multimodal dataset comprising 190,091 stars, observed by $5$ different modalities coming from different telescopes - \emph{Kepler}\citep{kepler:mission}, TESS\citep{tess:mission}, LAMOST\citep{lamost:survey}, APOGEE\citep{apogee:mission}, and Gaia\citep{gaia:mission}. Each modality is processed through a specific encoder, and the modalities' alignment is motivated by FAME \citep{Kamai2026_fame}, which factorizes the latent space into shared and modality-specific subspaces. The result is one shared feature and $5$ per-modality features, each projected to the token embedding space of the LLM as its own small group of tokens. The second dataset is galaxies from the COSMOS-Web survey \citep{Casey2023_cosmos-web}, including two modalities: images and star-formation history (SFH). Similar to the stellar dataset, we use a pretrained model that aligns the two modalities (here using CLIP \cite{Radford2021_CLIP}) and project the frozen features into the LLM's token embedding. Notably, the two datasets are different in many aspects: number and type of modalities, alignment method, pretrained models, and scientific questions. Using the two datasets in the same pipeline is intentional and aims to highlight general vs. specific conclusions.\\  
-\textbf{training prose}. One of the challenges in this pipeline is creating the training dataset. This should include ground-truth prose per object. Contrary to other fields, in astrophysics data is usually stored only in numerical catalogs, so one needs to create the prose from scratch. Our main method is a \emph{template-based} method: a deterministic program that picks a subset of facts from the catalog, chooses a phrasing from a bank of templates, and
+\textbf{training prose}. One of the challenges in this pipeline is creating the training dataset. This should include ground-truth prose per object. Contrary to other fields, in astrophysics data is usually stored only in numerical catalogs, so one needs to create the prose from scratch. We use a \emph{template-based} method: a deterministic program that picks a subset of facts from the catalog, chooses a phrasing from a bank of templates, and
 writes prose. Every sentence is checked against the record by the verifier before it enters the corpus. The
-check is per-fact: it guarantees that the facts a description states are true of the object.
+check is per-fact: it guarantees that the facts a description states are true of the object. We prefer it to text
+written by an LLM, which can state facts that are not in the catalog.
 Both datasets share two types of prose: description of a single object (single), and comparison between pairs (pair).
 In the stellar dataset, we also use population prose for the reasoning task: a group of $N$ objects with a description of the typical members, and a callout
 of the ones that do not belong and on which property. In the galaxy dataset, the reasoning task is to judge whether a galaxy's shape agrees with
 its star-formation history. Those additional tasks represent real scientific tasks:
 anomaly detection and unusual cross-modal correlation. 
 
-\textbf{Objects, facts and descriptions.} Both datasets are split by object: no test object
-appears in any training description. The galaxy set has $137{,}696$ galaxies, split $80/10/10$
-into training, validation and test galaxies. The stellar set has $190{,}091$ stars, of which
-$9{,}433$ are test stars. Each training star is described many times, each time with different
-physical labels, which results in $1.67$M training descriptions.
+\textbf{Objects, facts and descriptions.} The galaxy set has $137{,}696$ galaxies, split
+$80/10/10$ into training, validation and test galaxies; no test galaxy appears in any training
+description. The stellar set has $190{,}091$ stars, also split $80/10/10$. We divide the
+$19{,}010$ test stars at random into two halves. For one half, the \emph{test stars} ($9{,}433$
+with descriptions), we remove every training description that mentions them. For the other half,
+the \emph{shown stars} ($9{,}434$), the descriptions stay in the training text, and at test time
+we ask new questions about them. Test stars measure generalization to new objects; shown stars
+measure memorization, the realistic case of new questions about known objects
+(\Cref{sec:memorization}). All stellar results are on the test stars unless stated otherwise.
+Each training star is described many times, each time with different physical labels.
 
 The stellar catalog record holds $13$ physical labels ($T_\mathrm{eff}$, $\log g$,
 $[\mathrm{Fe/H}]$, mass, radius, age, luminosity, distance, parallax, Gaia's
@@ -44,8 +48,8 @@ writing style and a framing (a plain description, an outlier flag, or a
 comparison with a reference population), so every object is described several
 times, each time differently (\Cref{fig:example}). There are still some differences between the datasets: stellar descriptions draw each fact's
 wording from a bank of $917$ alternative phrasings and may add chemistry and activity blocks, while galaxy descriptions use one wording per fact and style and vary in length instead. The resulting text is diverse: with all numbers masked, $99.9\%$ of stellar descriptions and $70\%$ of single-galaxy
-descriptions are unique. The stellar corpus has $1.93$M records ($1.01$M
-single, $0.69$M pair, $0.23$M population, where a population is a group of $4$
+descriptions are unique. The stellar training corpus has $1.67$M records ($0.97$M
+single, $0.64$M pair, $0.06$M population, where a population is a group of $4$
 to $32$ stars with one odd member); the galaxy corpus has $288$k ($90$k single,
 $198$k pair), plus a separate $46$k-record corpus for the cross modal correlation task.
 \Cref{app:templater} gives the full details.
@@ -69,7 +73,8 @@ input space; it is a two-layer MLP per modality (\Cref{fig:arch}). The adapter i
 always trained. The language model is trained in one of two ways. Full
 fine-tuning updates all its weights. LoRA freezes them and trains low-rank
 matrices (rank $16$) on the attention query and value projections. The loss is next-token cross-entropy on the
-final description only.
+final description only. In a preliminary comparison on galaxies, AstroSage-8B and Llama-3.1-8B
+scored within $0.04$ of each other on every metric.
 \Cref{app:recipes} gives the learning rates and schedules.
 
 
