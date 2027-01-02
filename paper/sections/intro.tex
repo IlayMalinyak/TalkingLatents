@@ -63,15 +63,15 @@ Gao2023_pal, Hao2023ToolkenGPTAF}. A growing alternative connects a pretrained s
 encoder directly to the LLM, in biology and astronomy (\Cref{sec:related_work}), or passes
 representations between models alongside tool calls \citep{Golkar2026_mindmeld}. These works
 mostly test single-object description and property questions. What is still missing is
-comparison and population-level reasoning, measured against a frontier model given the raw
-observations. We ask a
-different question: is a learned scientific representation a sufficient interface for an LLM
-to analyse data, beyond describing it? Two reference points bracket the answer. Probes trained
+more realistic scientific questions such as comparison and population-level reasoning, measured against the practical baseline: a frontier model given the raw
+observations. We therefore ask the
+following question: is a learned scientific representation a sufficient interface for an LLM
+to analyse data, beyond describing it? We compare against two baselines: probes trained
 on the same features show what the representation contains, and frontier models given the raw
 observations show what is reachable without it.
 
 \textbf{Contribution.}
-\emph{First}, we measure what a language model reading learned features can and cannot do. It
+\emph{First}, we measure what a language model that reads learned features can and cannot do. We show that it
 describes single objects about as well as linear and non-linear probes on the same features for
 most properties, on stars and on galaxies; compares two stars as accurately as the probes; finds
 the odd member of a group of stars; and detects when a galaxy's morphology and star-formation
@@ -80,7 +80,7 @@ code execution and web access, is less accurate on most single-object properties
 detecting cross-modal disagreement in galaxies, and less precise at naming the odd star,
 although it names more odd stars in total and the gap closes in the largest groups.
 
-\emph{Second}, we show that training fewer parameters works better here: full fine-tuning of
+\emph{Second}, we show that fine-tuning the LLM with fewer parameters works better: full fine-tuning of
 the same model on the same data does worse than LoRA. It memorizes more of the stars it was
 trained on and is worse at the scientific reasoning task, finding the odd star less often, and
 less often as the group grows. On galaxies, the same contrast appears when the model judges
@@ -92,7 +92,7 @@ Wang2025_leaner}; we find the same for reasoning over continuous scientific feat
 about objects that are already described in the literature, which a model may have read. We
 therefore hold out part of the stellar catalog, keep the training text for a random half of it
 and remove all text about the other half, and ask new questions about both halves. This provides a clean comparison between stars the model has seen and those it has not seen during training. The narrator does memorize, and it changes how it reasons over
-groups: on the stars it has read about, it describes and compares as well as on stars it has not seen,
+groups: on the stars it has read about, it describes and compares almost as well as on stars it has not seen,
 but it finds the odd star more often, even without memorizing their values.
 
 \section{Related Work}\label{sec:related_work}
@@ -135,24 +135,17 @@ solutions \citep{Shuttleworth2024_illusion}, and memorizes less of its training 
 Reasoning across several inputs is harder: vision-language models are weak on multi-image
 benchmarks \citep{Wang2024_muirbench} and fail to aggregate information across images,
 including on odd-one-out questions \citep{Das2026_moreimages}. It has not been studied for
-scientific encoder features, where population-level questions require it
-(\Cref{fig:groupsize}).
+scientific domains, where population-level questions are essential.
 
 \paragraph{LLMs that read scientific encoders.}
-Closest to this work, \citet{Kamai2026_talking} fine-tune an LLM with LoRA on the embeddings of
-a single stellar-spectrum encoder and recover stellar parameters from its text. AstroBridge
-connects frozen image, spectrum and light-curve encoders to a LoRA-adapted LLM for
-single-object captioning \citep{Habib2026_astrobridge}, and AstroSpecLM does so for DESI
-spectra, where the generated temperature falls well below an MLP head on the same encoder
-\citep{Shi2026_astrospeclm}. In biology, DNA and protein encoders are connected to LLMs to
+Closest to this work, \citet{Kamai2026_talking} fine-tune an LLM with LoRA on the embeddings of a single stellar-spectrum encoder and recover stellar parameters from its text. AstroBridge connects frozen image, spectrum and light-curve encoders to a LoRA-adapted LLM for single-object captioning \citep{Habib2026_astrobridge}. Similarly, AstroSpecLM connects a generative LLM to DESI spectral representations, but its generated stellar labels substantially underperform an MLP head on the same encoder for effective-temperature prediction \citep{Shi2026_astrospeclm}. In biology, DNA and protein encoders are connected to LLMs to
 describe function \citep{Fallahpour2025_bioreason, Zhuo2024ProtLLMAI, Dotan2026_betadescribe}.
 Probes show that some of these models ignore their biological inputs \citep{Fang2026_bioinputs},
 and longer supervised fine-tuning raises in-domain accuracy while out-of-domain accuracy peaks
-early and declines \citep{Fesser2026_posttraining}. AI Mindmeld writes frozen specialists'
-representations into internal layers of a frozen LLM, alongside tool calls
-\citep{Golkar2026_mindmeld}, and related interpretability work trains LLMs to answer questions
+early and declines \citep{Fesser2026_posttraining}. Recently, \cite{Golkar2026_mindmeld} writes frozen specialists'
+representations into internal layers of a frozen LLM, alongside tool calls, and related interpretability work trains LLMs to answer questions
 about another model's activations \citep{Pan2024_latentqa, Karvonen2025_oracles}. Frontier
 vision-language models given raw astronomical observations perform very differently across
 modalities \citep{Ren2026_astrovlbench}. We differ in using multimodal aligned features, two
-domains, pair and population tasks, an agent baseline on the raw observations, a comparison of
+domains, three different scientific tasks, a comparison of
 LoRA with full fine-tuning, and a memorization study.

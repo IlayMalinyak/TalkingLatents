@@ -1,37 +1,20 @@
 % !TEX root = ../main.tex
 \begin{abstract}
-Large language models (LLMs) can describe scientific objects, but can they analyse data
+Large language models (LLMs) have broad scientific knowledge, but can they analyse specific data
 through a learned scientific representation? We connect frozen multimodal encoders of stars and
 of galaxies to an 8B language model and test it on three kinds of tasks: description, comparison
-and reasoning. We compare it with two baselines: a frontier model given the raw observations,
+and reasoning. We compare it with two baselines: a frontier model (Claude Opus 5.5) given the raw observations,
 zero-shot or as an agent with code execution and web access, and probes trained on the same
 features, which show what the representation contains. The language model is more accurate than
-the frontier model on most tasks, even when the agent can write its own analysis code. This
+the frontier model on most tasks, even when the agent can write its own analysis code and use external tools. This
 suggests that reading the observations through a scientific foundation model, rather than
 directly, is key to analysing them. The language model describes and compares stars about as
 well as the probes, finds the odd member of a group of stars, and detects when a galaxy's shape
 and star-formation history disagree. How the model is adapted matters: full fine-tuning does
-worse than a low-rank adapter (LoRA), memorizing more and reasoning worse. Finally, we test
+worse than low-rank adaptation (LoRA), memorizing more and reasoning worse. Finally, we test
 memorization in a common scientific scenario: new questions about objects the model has already
 read about. The model memorizes properties when it has read many descriptions of each object, but
 this barely changes how it describes or compares them. On the stellar reasoning task the effect
-is larger and appears even with few descriptions.
-% Large Language Models (LLMs) can describe scientific objects, but can they analyse data
-% directly from a learned scientific representation? We connect pre-trained multimodal encoders
-% of stars and of galaxies to an 8B language model and ask whether their features are a
-% sufficient interface for analysis beyond description. We compare this model with two baselines:
-% linear probes on the same features, and a frontier model given the raw observations, zero-shot
-% and as an agent that runs code. The language model describes single objects about as well as
-% the probes on both datasets. Finding the odd
-% member of a group of stars depends on how the model is adapted. Trained with a low-rank adapter
-% (LoRA) on a frozen base, it finds the odd star in about half of the groups at every group size,
-% in groups of stars it never read about; fully fine-tuned, on the same data, it
-% \tba. On galaxies, LoRA also
-% judges more reliably whether a galaxy's shape agrees with its star-formation history. A probe
-% confirms that the features contain the answer. No test object appears in the training text; on
-% stars it has read about, the model copies values, which adds only a few points. The frontier model compares objects less
-% accurately than the language model; in groups it names several stars, fewer of which are odd,
-% and it judges the galaxy agreement less accurately. Running code narrows these gaps but does
-% not close them. As a preliminary extension, a small model passes catalog labels to the language model as
-% latent tokens (\tba).
+is larger and appears even with few descriptions. Our results suggest that data analysis and open-ended research using natural langauge is possible even with small models, and that scientific foundation models are essential part of it. 
+
 \end{abstract}
