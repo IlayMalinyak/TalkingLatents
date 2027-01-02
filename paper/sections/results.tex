@@ -57,12 +57,7 @@ zero-shot is below the narrator on every property except radius and evolutionary
 
 \textbf{Galaxies.} On
 all four numerical properties, both narrators match or exceed the linear probe on the same
-galaxies, and the better narrator is better than the MLP probe in three of them. On classes, the same conclusion holds except for quenching state and disturbance, where the linear probe is better than both narrators. The narrators' main limitation is coverage: they rarely state the stellar mass or the redshift, although the probes recover both well.
-% both are within $0.03$ of the linear probe for morphology, quenching state
-% and SFH trend; on disturbance the LoRA narrator is $0.03$ below it and the fully fine-tuned
-% narrator is much worse ($0.65$ against $0.86$). Their main limitation is coverage: both state the
-% stellar mass for only $8\%$ of galaxies, and the redshift for $19\%$ (full fine-tune) and $10\%$
-% (LoRA), although the probe recovers both well. 
+galaxies, and the better narrator is better than the MLP probe in three of them. On classes, the same conclusion holds except for quenching state and disturbance, where the linear probe is better than both narrators.
 Opus 5.5, reading the image stamps and the SFH
 zero-shot, comes close to the probes and narrator only on the specific star-formation rate ($R^2=0.97$); it
 falls well below them on all other properties. Similar to the stellar case, Opus 5.5 in agentic mode slightly improves the results over zero-shot but is still well below the narrator on all properties except specific star-formation rate. 
@@ -123,9 +118,9 @@ modality and must be inferred by combining them. We test two forms. In the stell
 that does not belong and the property in which it differs, which requires comparing every
 member with the rest. A group can contain more than one odd star: Each star is labeled with a binary label on five properties (giant/dwarf, hot/cool, metal-rich/poor, binary/single, cluster/field; stars between the class limits get no label on that axis). A star is odd if at least $75\%$ of the labelled members share the other label on some property. We read every (star, property)
 pair, and report three scores. \emph{Precision} is the fraction of named pairs that are odd, over the answers that name at least one: given an answer, how likely it is to be
-correct. \emph{Found} is the fraction of groups in which at least one named pair is odd; it rises with the number of stars named. \emph{First} scores only the first star named, so that
+correct. \emph{Found} is the fraction of groups in which at least one named pair is correctly assigned as odd; it rises with the number of stars named. \emph{First} scores only the first star named, so that
 naming more stars does not raise it (\Cref{app:eval}). In the galaxy \emph{cross modal task}, the narrator must state whether
-a galaxy's shape agrees with its star-formation history, which requires relating its two
+a galaxy's shape agrees with its star-formation history in its description, which requires relating its two
 modalities. \Cref{tab:group} gives the results.
 
 \begin{table*}[t]\centering\small
@@ -156,7 +151,7 @@ Opus 5.5, agent     & 0.411 & \textbf{0.717} & \textbf{0.554} & 0.981 & 0.620 \\
 \textbf{Stars.} On the $166$ test groups shared for all models, the LoRA narrator names an odd star and its
 property in $51\%$ of groups, and with precision of $54\%$; in
 $17.5\%$ of groups it names no star. The fully fine-tuned narrator finds an odd star in $25\%$ of the groups, with precision of $23\%$. The gap holds on all $1{,}172$ test groups (precision $0.29$ against $0.57$, found $0.32$
-against $0.56$, $p<10^{-4}$). A ranking probe on the same features shows that the information for this task is in the features (\Cref{app:probe}). Opus zero-shot has lower \emph{precision} and higher \emph{found}. Namely, Opus 5.5 zero-shot named more stars but is less accurate than the narrator. Opus 5.5 agent has the same \emph{found} as the zero-shot variant but better precision. However, it is still below the narrator in \emph{precision}. Both Opus variants named an odd star as the first star more than the narrator does.
+against $0.56$, $p<10^{-4}$). Opus zero-shot has lower \emph{precision} and higher \emph{found}. Namely, Opus 5.5 zero-shot named more stars but is less accurate than the narrator. Opus 5.5 agent has the same \emph{found} as the zero-shot variant but better precision. However, it is still below the narrator in \emph{precision}. Both Opus variants named an odd star as the first star more than the narrator does.
 
 \Cref{fig:groupsize} show the \emph{precision} and \emph{first}, as a function of group size . The fully fine-tuned narrator drops as groups
 grow: its precision falls from $0.32$ in groups of $4$--$6$ stars to $0.14$ in groups of $16$--$32$
@@ -251,8 +246,8 @@ shown star: $7$, $10$ and $16$ records per star on average. \Cref{fig:ladder} sh
 temperature. On test stars this happens in under $1\%$ of statements for all three narrators, as
 often as for a probe on the same features. On shown stars it also stays under $1\%$ with $7$ and
 $10$ records per star, and rises to $10\%$ with $16$ (\Cref{fig:ladder}, first panel). The
-narrator copies values only once it has read about a star many times. The other panels show the results on singles, pairs and groups. We see that for singles and pairs there is almost no difference between test and shown stars, except a $0.04$ difference on $16$ records per star (per property in \Cref{tab:halfhidden}). However, in the group task, shown stars are consistently better.
-We conclude that memorization happens; it depends on the number of samples shown during training, and the effect on downstream tasks is not uniform: on description and comparison tasks, the effect is small and occurs only when the number of shown samples during training is high; on the reasoning task, the effect is larger and independent of the number of shown samples during training.
+narrator copies values only once it has read about a star many times. The other panels show the results on singles, pairs and groups. We see that for singles and pairs there is almost no difference between test and shown stars, except a $0.04$ difference on $16$ records per star (per property in \Cref{tab:halfhidden}). However, in the group task, shown stars are consistently better. Notably, memorization on such tasks is not neccessarily related to memorization of stellar parameters.
+We conclude that memorization happens; copying properties depends on the number of samples shown during training, and the effect on downstream tasks is not uniform: on description and comparison tasks, the effect is small and occurs only when the number of shown samples during training is high; on the reasoning task, the effect is larger and independent of the number of shown samples during training.
 
 \textbf{Full fine-tuning.} The fully fine-tuned narrator, trained on the same text as the LoRA
 narrator with $16$ records per star, memorizes far more: it states the exact catalog temperature
