@@ -1,7 +1,12 @@
-\PassOptionsToPackage{numbers,compress}{natbib}
 \documentclass{article}
 
-\usepackage[preprint]{neurips_2026}
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}  % missing from the local TinyTeX
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+% ICML 2026 style; swap for icml2027.sty when it is public. Authors are hidden unless [accepted].
+\usepackage{icml2026}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -25,7 +30,6 @@
 \newcommand{\apjl}{ApJL}
 
 % Cleveref for cross-referencing
-\usepackage[colorlinks=false]{hyperref}
 \usepackage[capitalize,noabbrev]{cleveref}
 
 % TikZ for graphics
@@ -84,30 +88,28 @@
 % stellar full fine-tune and LoRA + tool results, being retrained without the hidden stars
 \newcommand{\tba}{\textcolor{gray}{TBA}}
 
-\title{Talk with your latent - can LLM do scientific reasoning directly from data?}
-\author{%
-  Ilay Kamai\thanks{Corresponding author.} \\
-  Technion - Israel Institute of Technology \\
-  \texttt{ilay.kamai@campus.technion.ac.il} \\
-  \And 
-   Marc-Huertas Company \\
-    Instituto de Astrofísica de Canarias \\
-  \And 
-  Michael J. Smith \\
-  Center for Astrophysics, Harvard \& Smithsonian \\
-  \And
-  Alex M.\ Bronstein \\
-  Technion - Israel Institute of Technology \\
-  Institute of Science and Technology Austria (ISTA) \\
-  \And
-  Hagai B.\ Perets \\
-  Technion - Israel Institute of Technology \\
-}
-\date{}
-
+\icmltitlerunning{Scientific reasoning from learned features}
 \begin{document}
 
-\maketitle
+\twocolumn[
+  % TODO(author): title. No "talk/talking", no "latent(s)".
+  \icmltitle{Talk with your latent - can LLM do scientific reasoning directly from data?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Ilay Kamai}{tech}
+    \icmlauthor{Marc Huertas-Company}{iac}
+    \icmlauthor{Michael J. Smith}{cfa}
+    \icmlauthor{Alex M. Bronstein}{tech,ista}
+    \icmlauthor{Hagai B. Perets}{tech}
+  \end{icmlauthorlist}
+  \icmlaffiliation{tech}{Technion -- Israel Institute of Technology, Haifa, Israel}
+  \icmlaffiliation{iac}{Instituto de Astrof\'isica de Canarias, La Laguna, Spain}
+  \icmlaffiliation{cfa}{Center for Astrophysics, Harvard \& Smithsonian, Cambridge, MA, USA}
+  \icmlaffiliation{ista}{Institute of Science and Technology Austria (ISTA), Klosterneuburg, Austria}
+  \icmlcorrespondingauthor{Ilay Kamai}{ilay.kamai@campus.technion.ac.il}
+  \icmlkeywords{Machine Learning, ICML, astronomy, multimodal LLM}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
 \input{sections/abstract}
 \input{sections/intro}
 \input{sections/data}
@@ -116,9 +118,10 @@
 \input{sections/conclusions}
 
 \clearpage
-\bibliographystyle{unsrtnat}
+\bibliographystyle{icml2026}
 \bibliography{main}
 % \newpage
+\onecolumn
 \appendix
 \input{sections/appendix}
 

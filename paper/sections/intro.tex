@@ -38,11 +38,11 @@
 \section{Introduction}\label{sec:intro}
 The integration of Large Language Models (LLMs) into the scientific workflow marks a
 paradigm shift in how researchers interface with information. While these models have
-demonstrated remarkable proficiency in some scientific tasks, their utility remains
-largely confined to the textual and visual domains. A critical frontier in ``AI for
+demonstrated remarkable proficiency in some scientific tasks, their utility lies
+mostly in the textual and visual domains. A critical frontier in ``AI for
 Science'' is the transition from processing scientific text to reasoning directly over
-the physical data that defines scientific discovery. Standard LLM
-architectures struggle with numerical reasoning \citep{Rahman2025}, in part because
+the physical data that defines scientific discovery. LLMs remain fragile at
+numerical reasoning \citep{Rahman2025}, and
 subword tokenization does not preserve the magnitude and continuity of numerical values
 \citep{Golkar2023_xval}, creating a gap between natural language and empirical data.
 
@@ -56,10 +56,15 @@ large and diverse datasets and encapsulate latent information beyond their downs
 and that information can support non-trivial population analysis or complex cross-modal
 correlations. Unfolding it, however, requires analysing high-dimensional features
 directly, whereas the common practice of projecting them to a low-dimensional summary
-discards exactly the structure such analyses depend on. Most current uses of LLMs with
-scientific data take the form of textual descriptions, or of agents that delegate the
-analysis to dedicated models and read off their results as text, which is usually called
-\emph{tool use} \citep{Schick2023_toolformer, Gao2023_pal, Hao2023ToolkenGPTAF}. We ask a
+discards exactly the structure such analyses depend on. LLMs usually reach scientific data
+through text, or through agents that delegate the analysis to dedicated models and read off
+their results as text, which is usually called \emph{tool use} \citep{Schick2023_toolformer,
+Gao2023_pal, Hao2023ToolkenGPTAF}. A growing alternative connects a pretrained scientific
+encoder directly to the LLM, in biology and astronomy (\Cref{sec:related_work}), or passes
+representations between models alongside tool calls \citep{Golkar2026_mindmeld}. These works
+mostly test single-object description and property questions. What is still missing is
+comparison and population-level reasoning, measured against a frontier model given the raw
+observations. We ask a
 different question: is a learned scientific representation a sufficient interface for an LLM
 to analyse data, beyond describing it? Two reference points bracket the answer. Probes trained
 on the same features show what the representation contains, and frontier models given the raw
@@ -67,18 +72,26 @@ observations show what is reachable without it.
 
 \textbf{Contribution.}
 \emph{First}, we measure what a language model reading learned features can and cannot do. It
-describes single objects as well as linear and non-linear probes on the same features, on stars and on
-galaxies, compares two objects, finds the odd member of a group of stars, and identifies cross-modal disagreement between morphology and star formation history in galaxies. A frontier model
-given the raw observations, zero-shot or as an agent that runs code, is less accurate on all tasks.
+describes single objects about as well as linear and non-linear probes on the same features for
+most properties, on stars and on galaxies; compares two stars as accurately as the probes; finds
+the odd member of a group of stars; and detects when a galaxy's morphology and star-formation
+history disagree. A frontier model given the raw observations, zero-shot or as an agent with
+code execution and web access, is less accurate on most single-object properties and comparisons, far worse at
+detecting cross-modal disagreement in galaxies, and less precise at naming the odd star,
+although it names more odd stars in total and the gap closes in the largest groups.
 
-\emph{Second}, we show that more parameters in the LLM fine-tuning do not necessarily lead to better performance: full fine-tuning of the same model on the same data does worse than LoRA: it memorizes more of the stars it was trained on and is worse at the scientific
-reasoning task, finding the odd star less often, and the performance decreases as the group grows.
-On galaxies, the same contrast appears when the model judges whether a galaxy's shape agrees with its star-formation history.
+\emph{Second}, we show that training fewer parameters works better here: full fine-tuning of
+the same model on the same data does worse than LoRA. It memorizes more of the stars it was
+trained on and is worse at the scientific reasoning task, finding the odd star less often, and
+less often as the group grows. On galaxies, the same contrast appears when the model judges
+whether a galaxy's shape agrees with its star-formation history. LoRA is known to learn less,
+forget less and memorize less than full fine-tuning on text \citep{Biderman2024_lora,
+Wang2025_leaner}; we find the same for reasoning over continuous scientific features.
 
 \emph{Third}, we study memorization in a realistic setting. Astronomers often ask new questions
 about objects that are already described in the literature, which a model may have read. We
-therefore train our stellar model on text that describes half of the stars, and ask it new
-questions about both halves. This provides a clean comparison between stars the model has seen and those it has not seen during training. The narrator does memorize, and it changes how it reasons over
+therefore hold out part of the stellar catalog, keep the training text for a random half of it
+and remove all text about the other half, and ask new questions about both halves. This provides a clean comparison between stars the model has seen and those it has not seen during training. The narrator does memorize, and it changes how it reasons over
 groups: on the stars it has read about, it describes and compares as well as on stars it has not seen,
 but it finds the odd star more often, even without memorizing their values.
 
@@ -89,14 +102,10 @@ Advances in LLMs have already had a wide-ranging impact on how we do science. LL
 can now review and write scientific papers \citep{Villaescusa-Navarro2025_denario,
 Zhuang2025}, act as a `virtual lab' that suggests and implements novel research ideas
 \citep{swanson_virtual_2025}, or perform equation discovery \citep{Yang2026ThinkLA}.
-However, these agents typically access scientific data indirectly, by writing code to an
-external tool (e.g., ESM, AlphaFold-multimer), an approach formalised in the
-tool-augmentation literature \citep{Schick2023_toolformer, Gao2023_pal}. Recently there
-has been growing interest in predicting physical properties of proteins with LLMs
-\citep{Zhuo2024ProtLLMAI,Dotan2026_betadescribe}. That line is
-close to ours, but asks a different question: property prediction and textual description
-from sequential data, rather than comparative and population analysis over continuous
-data.
+However, these agents typically access scientific data indirectly, by writing code for an
+external tool (e.g., ESM, AlphaFold-multimer) or a physics simulator \citep{Cherian2024_llmphy},
+an approach formalised in the tool-augmentation literature \citep{Schick2023_toolformer,
+Gao2023_pal}.
 
 \paragraph{Scientific foundation models and scientific LLMs.}
 Foundation models have become popular across scientific fields and show strong
@@ -107,17 +116,43 @@ modality, so a clear separation persists between scientific foundation models an
 The term scientific-LLM usually refers instead to injecting scientific knowledge into
 existing LLMs \citep[for reviews, see][]{Hu2025_sci_llm, Eger2025_sci_llm}, most often by
 fine-tuning on high-quality text and images to improve reasoning \citep{Xie2023_darwin,
-Bai2025_intern_s1, Cherian2024_llmphy}, object description \citep{Mishra-Sharma2024},
-search \citep{Koblischke2025}, and chat \citep{Zaman2025}. Such models outperform general
-LLMs on domain tasks \citep{haan2025_astrosage}, but remain confined to text and images.
+Bai2025_intern_s1}, retrieval \citep{Mishra-Sharma2024}, search \citep{Koblischke2025} and
+chat \citep{Zaman2025}. In astronomy, a specialized 8B model matches GPT-4o on a domain
+benchmark \citep{haan2025_astrosage}. Some scientific LLMs also add encoders for scientific
+signals such as time series \citep{Bai2025_intern_s1, Bai2026_interns2}.
 
-\paragraph{Connecting frozen encoders to frozen language models.}
-The architecture we use is standard outside the sciences: a trained projector maps a
-frozen encoder's outputs into the embedding space of a frozen language model, which is
-adapted with a small number of trainable parameters \citep{Tsimpoukelli2021_frozen,
-Alayrac2022_flamingo, Li2023_blip2, Liu2023_llava}. LoRA \citep{Hu2021_lora} is one such method; compared with full fine-tuning it learns less of a new domain but preserves more of the base model's abilities \citep{Biderman2024_lora}. This recipe is
-well-established for producing descriptions of a single input. Whether it supports
-comparison across several inputs, which is what population-level scientific questions
-require, has received little attention.
+\paragraph{Connecting pretrained encoders to language models.}
+Outside the sciences, a vision encoder is connected to a language model in several ways:
+Frozen trains the encoder to produce a prefix for a frozen LM \citep{Tsimpoukelli2021_frozen},
+Flamingo inserts trained cross-attention layers into a frozen LM \citep{Alayrac2022_flamingo},
+BLIP-2 trains a query transformer between a frozen encoder and a frozen LLM
+\citep{Li2023_blip2}, and LLaVA trains a projector and then fine-tunes the LLM
+\citep{Liu2023_llava}. We use a projector on frozen encoders and adapt the LLM either fully or
+with LoRA \citep{Hu2021_lora}. Compared with full fine-tuning, LoRA learns less of a new domain
+but forgets less of the base model \citep{Biderman2024_lora}, reaches structurally different
+solutions \citep{Shuttleworth2024_illusion}, and memorizes less of its training text
+\citep{Wang2025_leaner}. This setup is well established for describing a single input.
+Reasoning across several inputs is harder: vision-language models are weak on multi-image
+benchmarks \citep{Wang2024_muirbench} and fail to aggregate information across images,
+including on odd-one-out questions \citep{Das2026_moreimages}. It has not been studied for
+scientific encoder features, where population-level questions require it
+(\Cref{fig:groupsize}).
 
-
+\paragraph{LLMs that read scientific encoders.}
+Closest to this work, \citet{Kamai2026_talking} fine-tune an LLM with LoRA on the embeddings of
+a single stellar-spectrum encoder and recover stellar parameters from its text. AstroBridge
+connects frozen image, spectrum and light-curve encoders to a LoRA-adapted LLM for
+single-object captioning \citep{Habib2026_astrobridge}, and AstroSpecLM does so for DESI
+spectra, where the generated temperature falls well below an MLP head on the same encoder
+\citep{Shi2026_astrospeclm}. In biology, DNA and protein encoders are connected to LLMs to
+describe function \citep{Fallahpour2025_bioreason, Zhuo2024ProtLLMAI, Dotan2026_betadescribe}.
+Probes show that some of these models ignore their biological inputs \citep{Fang2026_bioinputs},
+and longer supervised fine-tuning raises in-domain accuracy while out-of-domain accuracy peaks
+early and declines \citep{Fesser2026_posttraining}. AI Mindmeld writes frozen specialists'
+representations into internal layers of a frozen LLM, alongside tool calls
+\citep{Golkar2026_mindmeld}, and related interpretability work trains LLMs to answer questions
+about another model's activations \citep{Pan2024_latentqa, Karvonen2025_oracles}. Frontier
+vision-language models given raw astronomical observations perform very differently across
+modalities \citep{Ren2026_astrovlbench}. We differ in using multimodal aligned features, two
+domains, pair and population tasks, an agent baseline on the raw observations, a comparison of
+LoRA with full fine-tuning, and a memorization study.

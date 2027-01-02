@@ -9,7 +9,7 @@ our training text from catalog facts. Generated text is scored by the
 by the \emph{judge} (Qwen3.5-27B), an LLM that reads each description against
 the ground truth.
 
-We test two different astrophysical datasets, representing different domains and physical properties. The first dataset is a \emph{stellar} multimodal dataset comprising 190,091 stars, observed by $5$ different modalities coming from different telescopes - \emph{Kepler}\citep{kepler:mission}, TESS\citep{tess:mission}, LAMOST\citep{lamost:survey}, APOGEE\citep{apogee:mission}, and Gaia\citep{gaia:mission}. Each modality is processed through a specific encoder, and the modalities are aligned with a model that factorizes the latent space into shared and specific subspaces. The result is one shared feature and $5$ per-modality features, each projected to the token embedding space of the LLM as its own small group of tokens. The second dataset is galaxies from the COSMOS-Web survey \citep{Casey2023_cosmos-web}, including two modalities: images and star-formation history (SFH). Similar to the stellar dataset, we use a pretrained model that aligns the two modalities (here using CLIP \cite{Radford2021_CLIP}) and project the frozen features into the LLM's token embedding. Notably, the two datasets are different in many aspects: number and type of modalities, alignment method, pretrained models, and scientific questions. Using the two datasets in the same pipeline is intentional and aims to highlight general astrophysical conclusions.\\  
+We test two different astrophysical datasets, representing different domains and physical properties. The first dataset is a \emph{stellar} multimodal dataset comprising 190,091 stars, observed by $5$ different modalities coming from different telescopes - \emph{Kepler}\citep{kepler:mission}, TESS\citep{tess:mission}, LAMOST\citep{lamost:survey}, APOGEE\citep{apogee:mission}, and Gaia\citep{gaia:mission}. Each modality is processed through a specific encoder, and the modalities are aligned with five of the modalities of FAME \citep{Kamai2026_fame}, which factorizes the latent space into shared and modality-specific subspaces. The result is one shared feature and $5$ per-modality features, each projected to the token embedding space of the LLM as its own small group of tokens. The second dataset is galaxies from the COSMOS-Web survey \citep{Casey2023_cosmos-web}, including two modalities: images and star-formation history (SFH). Similar to the stellar dataset, we use a pretrained model that aligns the two modalities (here using CLIP \cite{Radford2021_CLIP}) and project the frozen features into the LLM's token embedding. Notably, the two datasets are different in many aspects: number and type of modalities, alignment method, pretrained models, and scientific questions. Using the two datasets in the same pipeline is intentional and aims to highlight general astrophysical conclusions.\\  
 \textbf{training prose}. One of the challenges in this pipeline is creating the training dataset. This should include ground-truth prose per object. Contrary to other fields, in astrophysics data is usually stored only in numerical catalogs, so one needs to create the prose from scratch. Our main method is a \emph{template-based} method: a deterministic program that picks a subset of facts from the catalog, chooses a phrasing from a bank of templates, and
 writes prose. Every sentence is checked against the record by the verifier before it enters the corpus. The
 check is per-fact: it guarantees that the facts a description states are true of the object.
@@ -84,7 +84,7 @@ Population records always use format (i). The augmentation was tuned on the
 galaxy data and applied unchanged to the stellar data (\Cref{app:recipe}).
 
 
-\begin{figure}[h]
+\begin{figure*}[t]
   \centering
   \input{figs/architecture_body}
  \caption{\textbf{The pipeline.} An adapter projects each object's multimodal
@@ -93,4 +93,4 @@ galaxy data and applied unchanged to the stellar data (\Cref{app:recipe}).
   alone. The language model is adapted either by
   full fine-tuning or with LoRA.}
   \label{fig:arch}
-\end{figure}
+\end{figure*}

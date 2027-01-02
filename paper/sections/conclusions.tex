@@ -1,3 +1,21 @@
 % !TEX root = ../main.tex
 \section{Conclusion}
+We asked whether a learned scientific representation is a sufficient interface for an LLM to
+analyse data, beyond describing it. On stars and on galaxies, a language model that reads frozen
+multimodal features describes and compares objects, finds anomalies in groups, and detects
+cross-modal disagreement. On most of these tasks it is more accurate than a frontier model that
+sees the raw observations, even when that model can write code and search the web. Scientific
+foundation models already hold much of the information these analyses need; connecting them to
+an LLM makes that information usable through questions in natural language.
 
+Two results bear on how to build such models. First, adapting fewer parameters works better:
+LoRA memorizes less than full fine-tuning and reasons better about groups, on both domains.
+Second, memorization matters even when every fact the model learned is correct. When the model
+has read about an object, memorization barely changes how it describes or compares it, but it
+changes how it reasons about populations. An evaluation on held-out objects alone would miss
+this. Scientific LLMs will often be asked new questions about known objects, so they should also
+be tested on known objects.
+
+Stars and galaxies differ in modalities, alignment method and scientific questions, yet the same
+pipeline and the main conclusions hold for both. This suggests the approach carries over to
+other scientific domains with pretrained encoders.

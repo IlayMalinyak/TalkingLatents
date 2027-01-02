@@ -19,8 +19,8 @@ model in each row. Every column uses the same objects. Stars: $728$ test stars. 
 galaxies. Opus 5.5 reads the raw observations zero-shot: for stars, plots of the light curves and
 spectra and the photometry as text; for galaxies, the JWST image stamps and the star-formation
 history (SFH). The agent is Opus 5.5 running code on the
-raw observations, with identifiers and coordinates hidden; it could download public code
-and models but queried no catalog (\Cref{app:frontier}). How often
+raw observations, with identifiers and coordinates hidden; it could search the web and download public
+code and models, but queried no catalog (\Cref{app:frontier}). How often
 each model states each property is in \Cref{app:probevsnarrator}. The SFH trend and SFH trend
 index are defined over five time windows (\Cref{app:templater}); each statement is scored
 against the window it names.}
@@ -174,7 +174,7 @@ longer input, so the observed advantage of Opus 5.5 over the narrator on large g
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.8\linewidth]{figs/group_size_all_models.pdf}
+  \includegraphics[width=\linewidth]{figs/group_size_all_models.pdf}
   \caption{Precision and first-star score of \Cref{tab:group} by number of stars in the group,
   on the $166$ test groups ($78$, $37$ and $51$ per bin). Error bars: one standard error.}
   \label{fig:groupsize}
@@ -244,7 +244,16 @@ $10$ records per star, and rises to $10\%$ with $16$ (\Cref{fig:ladder}, first p
 narrator copies values only once it has read about a star many times. The other panels show the results on singles, pairs and groups. We see that for singles and pairs there is almost no difference between test and shown stars, except a $0.04$ difference on $16$ records per star. However, in the group task, shown stars are consistently better.
 We conclude that memorization happens; it depends on the number of samples shown during training, and the effect on downstream tasks is not uniform: on description and comparison tasks, the effect is small and occurs only when the number of shown samples during training is high; on the reasoning task, the effect is larger and independent of the number of shown samples during training.
 
-\begin{figure}[t]\centering
+\textbf{Full fine-tuning.} The fully fine-tuned narrator, trained on the same text as the LoRA
+narrator with $16$ records per star, memorizes far more: it states the exact catalog temperature
+in $76\%$ of its statements on shown stars, against $10\%$ for the LoRA narrator and $0.5\%$ on
+test stars. Its scores on shown stars rise accordingly, on single stars (mean $0.86$ against
+$0.75$ on test stars) and on pairs ($0.968$ against $0.935$). On groups it gains little
+(precision $0.31$ against $0.29$, $p=0.19$). The LoRA narrator copies little but finds the odd
+star more often among shown stars; the fully fine-tuned narrator copies the values of single
+stars without reasoning better about the groups they are in.
+
+\begin{figure*}[t]\centering
   \includegraphics[width=\linewidth]{figs/memorization_ladder.pdf}
   \caption{\textbf{When the narrator memorizes, and what it changes.} Three LoRA narrators trained
   on $7$, $10$ and $16$ records per shown star, scored on test and shown stars. \emph{Copying}:
@@ -253,5 +262,5 @@ We conclude that memorization happens; it depends on the number of samples shown
   seven properties. \emph{Pairs}: fraction of correct comparisons, as in \Cref{tab:pair}.
   \emph{Groups}: precision as in \Cref{tab:group} ($1{,}172$ test and $1{,}200$ shown groups). We see that on shown stars, the model copies much more when there are $16$ records per star. However, it does not affect the single and pair tasks. On the group task, the model memorizes uniformly at all numbers of records.}
   \label{fig:ladder}
-\end{figure}
+\end{figure*}
 
